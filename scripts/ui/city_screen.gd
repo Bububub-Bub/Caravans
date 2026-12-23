@@ -89,7 +89,8 @@ func _build_rumors() -> void:
 		box.add_child(panel)
 		var row := HBoxContainer.new()
 		panel.add_child(row)
-		var text := UiKit.label("", UiKit.TEXT, 18)
+		var text := UiKit.label("", UiKit.TEXT, 18, true)
+		text.custom_minimum_size = Vector2(520, 0)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
 		var button := UiKit.button(tr("CITY_RUMOR_BUY"))

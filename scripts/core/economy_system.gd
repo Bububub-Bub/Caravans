@@ -10,13 +10,16 @@ func _balance() -> Dictionary:
 func register_turnover(state: GameState, city: CityDef, amount: int) -> void:
 	_register_turnover(state, city, amount)
 
+func _spread() -> float:
+	return float(_balance().get("trade_spread", 0.15))
+
 func buy_price(good: GoodDef, city: CityDef, state: GameState) -> int:
 	if good == null or city == null or state == null:
 		return int(_balance().get("price_min", 1))
 	var rep := int(state.reputation.get(city.faction, 0))
 	var rep_buy := clampf(1.0 - 0.02 * rep, 0.7, 1.3)
 	var price := float(good.base_price) * float(city.price_modifiers.get(good.id, 1.0))
-	price *= city.buy_discount * rep_buy
+	price *= city.buy_discount * (1.0 + _spread()) * rep_buy
 	price *= StatusSystem.modifier(state, "buy_price")
 	price *= state.price_mod(city.id, good.id)
 	return maxi(int(_balance().get("price_min", 1)), roundi(price))
@@ -27,10 +30,13 @@ func sell_price(good: GoodDef, city: CityDef, state: GameState) -> int:
 	var rep := int(state.reputation.get(city.faction, 0))
 	var rep_sell := clampf(1.0 + 0.02 * rep, 0.7, 1.3)
 	var price := float(good.base_price) * float(city.price_modifiers.get(good.id, 1.0))
-	price *= city.sell_bonus * rep_sell
+	price *= city.sell_bonus * (1.0 - _spread()) * rep_sell
 	price *= StatusSystem.modifier(state, "sell_price")
 	price *= state.price_mod(city.id, good.id)
-	return maxi(int(_balance().get("price_min", 1)), roundi(price))
+	var floor_price := int(_balance().get("price_min", 1))
+	var sell := maxi(floor_price, roundi(price))
+	var buy := buy_price(good, city, state)
+	return mini(sell, maxi(floor_price, buy - 1))
 
 func can_buy(good_id: String, qty: int, city: CityDef, state: GameState) -> bool:
 	if state == null or city == null or qty <= 0:

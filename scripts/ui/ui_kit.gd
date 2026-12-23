@@ -66,10 +66,10 @@ func title(text: String, size: int = 40) -> Label:
 	l.add_theme_color_override("font_color", ACCENT)
 	return l
 
-func label(text: String, color: Color = TEXT, size: int = 20) -> Label:
+func label(text: String, color: Color = TEXT, size: int = 20, wrap: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_font_size_override("font_size", size)
 	return l

@@ -34,7 +34,7 @@ func setup(_params: Dictionary = {}) -> void:
 			button.pressed.connect(_show_detail.bind(def))
 			list.add_child(button)
 
-	_detail = UiKit.label("", UiKit.TEXT, 18)
+	_detail = UiKit.label("", UiKit.TEXT, 18, true)
 	box.add_child(_detail)
 
 	var back := UiKit.button(tr("MENU_BACK"))

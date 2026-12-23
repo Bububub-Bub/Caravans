@@ -23,7 +23,7 @@ func setup(params: Dictionary) -> void:
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
 
-	box.add_child(UiKit.label(_poi.text, UiKit.TEXT, 20))
+	box.add_child(UiKit.label(_poi.text, UiKit.TEXT, 20, true))
 
 	var choices := VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 8)

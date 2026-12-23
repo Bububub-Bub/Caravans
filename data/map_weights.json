@@ -9,6 +9,6 @@
   "balance": {
     "start_money": 100, "inventory_capacity": 12, "target_money": 300,
     "rest_cost": 15, "rumor_cost": 5, "rep_trade_threshold": 50,
-    "rep_min": -2, "rep_max": 2, "price_min": 1, "max_weight": 30
+    "rep_min": -2, "rep_max": 2, "price_min": 1, "max_weight": 30, "trade_spread": 0.15
   }
 }

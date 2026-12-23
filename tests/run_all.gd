@@ -137,6 +137,20 @@ func _suite_economy() -> void:
 	EconomySystem.add_reputation(state, city.faction, -9)
 	_check(state.reputation[city.faction] == -2, "клэмп репутации снизу")
 
+	var spread_ok := true
+	var probe := GameState.new()
+	probe.money = 100000
+	for probe_city in DataLoader.cities.values():
+		for probe_gid in DataLoader.goods.keys():
+			var probe_good = DataLoader.goods[probe_gid]
+			if EconomySystem.sell_price(probe_good, probe_city, probe) >= EconomySystem.buy_price(probe_good, probe_city, probe):
+				spread_ok = false
+	_check(spread_ok, "в одном городе продажа дешевле покупки")
+
+	_check(EconomySystem.sell_price(DataLoader.goods["grain"], DataLoader.cities["city_saltport"], probe)
+		> EconomySystem.buy_price(DataLoader.goods["grain"], DataLoader.cities["city_ironford"], probe),
+		"межгородская вилка сохранилась")
+
 	EconomySystem.add_price_mod(state, city.id, "grain", 0.5, 2)
 	_check(is_equal_approx(state.price_mod(city.id, "grain"), 0.5), "price_mod работает")
 	state.price_history["turnover:x"] = 12
