@@ -1,0 +1,1 @@
+const MapNode := preload("res://scripts/core/map_node.gd")

@@ -1,0 +1,292 @@
+extends Node
+
+const GameState := preload("res://scripts/core/game_state.gd")
+const MapGraph := preload("res://scripts/core/map_graph.gd")
+const GoodDef := preload("res://scripts/data/good_def.gd")
+const CityDef := preload("res://scripts/data/city_def.gd")
+const PoiDef := preload("res://scripts/data/poi_def.gd")
+const StatusDef := preload("res://scripts/data/status_def.gd")
+const LoreDef := preload("res://scripts/data/lore_def.gd")
+const ChoiceDef := preload("res://scripts/data/choice_def.gd")
+
+var _failures: int = 0
+var _checks: int = 0
+
+func _ready() -> void:
+	_suite_data_defs()
+	_suite_data_loader()
+	_suite_validator()
+	_suite_condition_parser()
+	_suite_inventory()
+	_suite_economy()
+	_suite_status()
+	_suite_effects()
+	_suite_lore()
+	_suite_map()
+	_suite_save()
+	print("\nПроверок: %d, провалов: %d" % [_checks, _failures])
+	get_tree().quit(0 if _failures == 0 else 1)
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		print("FAIL: %s" % message)
+
+func _bundle() -> Dictionary:
+	return {"goods": DataLoader.goods, "cities": DataLoader.cities, "pois": DataLoader.pois,
+		"statuses": DataLoader.statuses, "lore": DataLoader.lore}
+
+func _suite_data_defs() -> void:
+	var good = GoodDef.new()
+	good.apply_dict({"id": "x", "name": "X", "basePrice": 12, "weight": 2, "category": "bulk", "illegal": true, "tags": ["a"]})
+	_check(good.base_price == 12 and good.illegal and good.tags.size() == 1, "GoodDef.apply_dict")
+	var city = CityDef.new()
+	city.apply_dict({"id": "c", "name": "C", "faction": "f", "priceModifiers": {"x": 0.5}, "buyDiscount": 0.9, "sellBonus": 1.1, "rumors": ["r"], "loreFragmentIds": ["l"]})
+	_check(city.price_modifiers.get("x") == 0.5 and city.rumors.size() == 1, "CityDef.apply_dict")
+	var poi = PoiDef.new()
+	poi.apply_dict({"id": "p", "subtype": "ruins", "title": "T", "text": "t", "loreFragmentId": "l", "choices": [{"id": "a", "condition": "true", "effects": [{"type": "random", "branches": []}], "resultText": "r"}]})
+	_check(poi.choices.size() == 1 and poi.choices[0].effects.size() == 1, "PoiDef.apply_dict")
+	var status = StatusDef.new()
+	status.apply_dict({"id": "s", "name": "S", "kind": "buff", "duration": 2, "durationType": "moves", "modifiers": [{"target": "poi_risk", "op": "mul", "value": 0.5}], "description": "d"})
+	_check(status.duration == 2 and status.modifiers.size() == 1, "StatusDef.apply_dict")
+	var lore = LoreDef.new()
+	lore.apply_dict({"id": "l", "title": "T", "category": "history", "text": "t"})
+	_check(lore.category == "history", "LoreDef.apply_dict")
+
+func _suite_data_loader() -> void:
+	_check(DataLoader.goods.size() == 8, "8 товаров загружено")
+	_check(DataLoader.cities.size() == 3, "3 города загружено")
+	_check(DataLoader.pois.size() >= 10, ">=10 POI загружено")
+	_check(DataLoader.statuses.size() == 7, "7 статусов загружено")
+	_check(DataLoader.lore.size() == 15, "15 фрагментов лора загружено")
+
+func _suite_validator() -> void:
+	_check(DataValidator.validate_all(_bundle()).is_empty(), "валидатор на текущих данных без ошибок")
+	var poi = PoiDef.new()
+	poi.id = "bad_poi"
+	poi.lore_fragment_id = "nope"
+	var choice = ChoiceDef.new()
+	choice.condition = "money >>> 5"
+	choice.effects.append({"type": "nonsense"})
+	poi.choices.append(choice)
+	DataLoader.pois["bad_poi"] = poi
+	_check(not DataValidator.validate_all(_bundle()).is_empty(), "валидатор ловит битые данные")
+	DataLoader.pois.erase("bad_poi")
+
+func _suite_condition_parser() -> void:
+	var state := GameState.new()
+	state.money = 100
+	state.reputation = {"f": 1}
+	state.inventory_add("grain", 2)
+	_check(ConditionParser.evaluate("true", state), "true")
+	_check(not ConditionParser.evaluate("false", state), "false")
+	_check(ConditionParser.evaluate("money >= 100", state), "money >=")
+	_check(not ConditionParser.evaluate("money < 100", state), "money <")
+	_check(ConditionParser.evaluate("has_good(\"grain\")", state), "has_good")
+	_check(ConditionParser.evaluate("not has_good(\"salt\")", state), "not has_good")
+	_check(ConditionParser.evaluate("reputation(\"f\") >= 1", state), "reputation")
+	_check(ConditionParser.evaluate("money >= 50 and has_good(\"grain\")", state), "and")
+	_check(ConditionParser.evaluate("money < 50 or has_good(\"grain\")", state), "or")
+	_check(ConditionParser.evaluate("(money >= 10 and (money < 500 or false))", state), "вложенность")
+	_check(not ConditionParser.evaluate("money >>> 5", state), "битое выражение → false")
+	_check(ConditionParser.is_valid("money >= 20"), "is_valid true")
+	_check(not ConditionParser.is_valid("money >>> 5"), "is_valid false")
+	StatusSystem.add(state, "safe_passage", 1)
+	_check(ConditionParser.evaluate("status(\"safe_passage\")", state), "status()")
+
+func _suite_inventory() -> void:
+	var state := GameState.new()
+	state.inventory_capacity = 2
+	_check(state.inventory_add("grain", 3), "добавление")
+	_check(state.inventory_add("grain", 2), "стак")
+	_check(state.inventory_count("grain") == 5, "счётчик")
+	_check(state.inventory_free_slots() == 1, "свободные слоты")
+	_check(state.inventory_add("salt", 1), "второй слот")
+	_check(not state.inventory_add("iron", 1), "нет слотов")
+	_check(state.inventory_remove("grain", 5), "удаление стака")
+	_check(state.inventory_count("grain") == 0, "стак пуст")
+	_check(state.inventory_total_weight() == 1, "вес")
+
+func _suite_economy() -> void:
+	var state := GameState.new()
+	state.money = 100
+	var city = DataLoader.cities["city_ironford"]
+	var pricey = DataLoader.goods["relic"]
+	var base := EconomySystem.buy_price(pricey, city, state)
+	_check(base > 100, "дорогой товар стоит больше 100")
+	state.reputation[city.faction] = 2
+	_check(EconomySystem.buy_price(pricey, city, state) < base, "репутация снижает цену покупки")
+	state.reputation[city.faction] = -2
+	_check(EconomySystem.buy_price(pricey, city, state) > base, "недоверие повышает цену покупки")
+	state.reputation[city.faction] = 0
+
+	var good = DataLoader.goods["grain"]
+	_check(not EconomySystem.can_buy("relic", 5, city, state), "не хватает монет")
+	_check(EconomySystem.can_buy("grain", 1, city, state), "покупка возможна")
+	_check(EconomySystem.apply_buy("grain", 3, city, state), "apply_buy")
+	_check(state.money < 100 and state.inventory_count("grain") == 3, "покупка применена")
+	var money_after := state.money
+	_check(EconomySystem.apply_sell("grain", 3, city, state), "apply_sell")
+	_check(state.money > money_after and state.inventory_count("grain") == 0, "продажа применена")
+
+	EconomySystem.add_reputation(state, city.faction, 5)
+	_check(state.reputation[city.faction] == 2, "клэмп репутации сверху")
+	EconomySystem.add_reputation(state, city.faction, -9)
+	_check(state.reputation[city.faction] == -2, "клэмп репутации снизу")
+
+	EconomySystem.add_price_mod(state, city.id, "grain", 0.5, 2)
+	_check(is_equal_approx(state.price_mod(city.id, "grain"), 0.5), "price_mod работает")
+	state.price_history["turnover:x"] = 12
+	_check(is_equal_approx(state.price_mod(city.id, "grain"), 0.5), "price_mod не падает на счётчике")
+	_check(good.base_price == 10, "цена зерна из данных")
+
+func _suite_status() -> void:
+	var state := GameState.new()
+	StatusSystem.add(state, "safe_passage", 2)
+	_check(StatusSystem.has(state, "safe_passage"), "статус наложен")
+	_check(is_equal_approx(StatusSystem.modifier(state, "poi_risk"), 0.5), "модификатор 0.5")
+	StatusSystem.add(state, "safe_passage", 2)
+	_check(is_equal_approx(StatusSystem.modifier(state, "poi_risk"), 0.5), "повтор не дублирует")
+	StatusSystem.tick(state)
+	StatusSystem.tick(state)
+	_check(not StatusSystem.has(state, "safe_passage"), "статус истёк")
+	_check(is_equal_approx(StatusSystem.modifier(state, "poi_risk"), 1.0), "нет статусов → 1.0")
+	StatusSystem.add(state, "quarantine", 2)
+	_check(StatusSystem.blocks_good(state, "spice"), "карантин блокирует товар")
+	_check(not StatusSystem.blocks_good(state, "grain"), "карантин не трогает прочее")
+	StatusSystem.remove(state, "quarantine")
+	_check(not StatusSystem.has(state, "quarantine"), "статус снят")
+
+func _suite_effects() -> void:
+	var state := GameState.new()
+	state.money = 100
+	state.inventory_add("grain", 2)
+	var result := EffectExecutor.execute([
+		{"type": "money", "delta": -20},
+		{"type": "status_add", "statusId": "blessed", "duration": 2},
+		{"type": "lore_unlock", "loreFragmentId": "lore_bandits_1"},
+		{"type": "reputation", "factionId": "guild_merchants", "delta": 1},
+	], state)
+	_check(state.money == 80, "эффект money")
+	_check(StatusSystem.has(state, "blessed"), "эффект status_add")
+	_check(state.lore_discovered.has("lore_bandits_1"), "эффект lore_unlock")
+	_check(int(state.reputation.get("guild_merchants", 0)) == 1, "эффект reputation")
+	_check(result["lore_unlocked"].size() == 1, "lore в результате")
+
+	var risky := {"type": "random", "branches": [
+		{"weight": 100, "effects": [{"type": "money", "delta": -10}], "resultText": "плохо"},
+		{"weight": 1, "effects": [{"type": "money", "delta": 10}], "resultText": "хорошо"}]}
+	var a := GameState.new()
+	a.seed = 42
+	a.money = 100
+	var b := GameState.new()
+	b.seed = 42
+	b.money = 100
+	EffectExecutor.execute([risky], a)
+	EffectExecutor.execute([risky], b)
+	_check(a.money == b.money, "random детерминирован по seed")
+
+	var safe := GameState.new()
+	safe.seed = 42
+	safe.money = 100
+	StatusSystem.add(safe, "safe_passage", 2)
+	var plain := GameState.new()
+	plain.seed = 42
+	plain.money = 100
+	var safe_losses := 0
+	var plain_losses := 0
+	for i in 200:
+		safe.rng_counter = i
+		plain.rng_counter = i
+		var s := safe.money
+		var p := plain.money
+		EffectExecutor.execute([risky], safe)
+		EffectExecutor.execute([risky], plain)
+		if safe.money < s:
+			safe_losses += 1
+		if plain.money < p:
+			plain_losses += 1
+	_check(safe_losses <= plain_losses, "safe_passage снижает риск")
+
+func _suite_lore() -> void:
+	var state := GameState.new()
+	_check(LoreSystem.unlock(state, "lore_bandits_1"), "первое открытие")
+	_check(not LoreSystem.unlock(state, "lore_bandits_1"), "повтор не считается")
+	_check(LoreSystem.is_unlocked(state, "lore_bandits_1"), "is_unlocked")
+	_check(LoreSystem.get_by_category(state, "factions").size() == 1, "get_by_category")
+
+func _suite_map() -> void:
+	var config := DataLoader.map_weights
+	var a = MapGenerator.generate(777, config)
+	var b = MapGenerator.generate(777, config)
+	_check(a != null and b != null, "карта генерируется")
+	if a == null or b == null:
+		return
+	_check(JSON.stringify(a.to_dict()) == JSON.stringify(b.to_dict()), "детерминизм по seed")
+	_check(a.layers.size() == 12, "12 слоёв")
+	_check(a.get_final_node().node_type == "city", "финал — город")
+	var restored = MapGraph.new()
+	restored.apply_dict(a.to_dict())
+	_check(restored.nodes_by_id.size() == a.nodes_by_id.size(), "round-trip графа")
+	var bad := 0
+	for i in 100:
+		var g = MapGenerator.generate(i, config)
+		if g == null or not g.validate(config).is_empty():
+			bad += 1
+	_check(bad == 0, "100 seed'ов проходят валидацию")
+
+	var sizes: Array = []
+	for layer in a.layers:
+		sizes.append((layer as Array).size())
+	print("DEBUG размеры слоёв: %s" % str(sizes))
+
+	_check(not a.get_start_nodes().is_empty(), "есть стартовые узлы")
+	_check(not a.get_available_nodes("").is_empty(), "стартовые узлы доступны")
+	if not a.get_start_nodes().is_empty():
+		var start = a.get_start_nodes()[0]
+		var next := a.get_next_nodes(start.id)
+		_check(next.size() >= 1, "у старта есть выход")
+		_check(a.get_available_nodes(start.id).size() == next.size(), "доступны только соседи")
+
+func _suite_save() -> void:
+	var state := GameState.new()
+	state.money = 321
+	state.seed = 5
+	state.inventory_add("salt", 2)
+	state.lore_discovered.append("lore_bandits_1")
+	var graph = MapGenerator.generate(5, DataLoader.map_weights)
+	_check(graph != null, "граф для сейва")
+	if graph == null:
+		return
+	_check(SaveSystem.save(state, graph), "запись сейва")
+	var loaded := SaveSystem.load_save()
+	_check(not loaded.is_empty(), "чтение сейва")
+	if loaded.is_empty():
+		return
+	_check(int(loaded["state"].money) == 321, "восстановлены монеты")
+
+	var orig_size: int = graph.nodes_by_id.size()
+	var loaded_size: int = loaded["graph"].nodes_by_id.size()
+	var orig_layers_sum := 0
+	for layer in graph.layers:
+		orig_layers_sum += layer.size()
+	var loaded_layers_sum := 0
+	for layer in loaded["graph"].layers:
+		loaded_layers_sum += layer.size()
+
+	print("SAVE/LOAD: orig nodes=%d layers_sum=%d | loaded nodes=%d layers_sum=%d"
+		% [orig_size, orig_layers_sum, loaded_size, loaded_layers_sum])
+
+	if orig_size != loaded_size or orig_layers_sum != orig_size:
+		var orig_ids: Array = graph.nodes_by_id.keys()
+		var loaded_ids: Array = loaded["graph"].nodes_by_id.keys()
+		for nid in orig_ids:
+			if not loaded_ids.has(nid):
+				var n = graph.nodes_by_id[nid]
+				print("LOST: %s (layer=%d idx=%d type=%s)" % [nid, n.layer, n.index_in_layer, n.node_type])
+		for nid in loaded_ids:
+			if not orig_ids.has(nid):
+				print("EXTRA: %s" % nid)
+
+	_check(loaded_size == orig_size, "восстановлен граф")

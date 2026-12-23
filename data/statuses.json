@@ -1,0 +1,9 @@
+[
+  {"id":"safe_passage","name":"Безопасный проход","kind":"buff","duration":2,"durationType":"moves","modifiers":[{"target":"poi_risk","op":"mul","value":0.5}],"description":"Риск ограбления снижен вдвое."},
+  {"id":"patrol","name":"Под защитой патруля","kind":"buff","duration":2,"durationType":"moves","modifiers":[{"target":"guard_fine","op":"mul","value":0.5}],"description":"Штрафы стражи вдвое меньше."},
+  {"id":"blessed","name":"Благословение","kind":"buff","duration":2,"durationType":"moves","modifiers":[{"target":"sell_price","op":"mul","value":1.1}],"description":"Цены продажи выше на 10%."},
+  {"id":"wounded","name":"Ранение","kind":"debuff","duration":2,"durationType":"moves","modifiers":[{"target":"sell_price","op":"mul","value":0.9}],"description":"Цены продажи ниже на 10%."},
+  {"id":"cursed","name":"Проклятие","kind":"debuff","duration":2,"durationType":"moves","modifiers":[{"target":"sell_price","op":"mul","value":0.9}],"description":"Цены продажи ниже на 10%."},
+  {"id":"smuggler_mark","name":"Отметка контрабандиста","kind":"debuff","duration":3,"durationType":"moves","modifiers":[{"target":"guard_fine","op":"mul","value":1.5}],"description":"Досмотр строже, штрафы выше."},
+  {"id":"quarantine","name":"Карантин","kind":"debuff","duration":2,"durationType":"moves","modifiers":[{"target":"block_good:spice","op":"mul","value":0.0}],"description":"Перец нельзя купить и продать."}
+]

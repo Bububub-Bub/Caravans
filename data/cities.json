@@ -1,0 +1,35 @@
+[
+  {
+    "id":"city_ironford","name":"Железный Брод","faction":"guild_merchants",
+    "priceModifiers":{"grain":0.7,"salt":0.9,"iron":1.4,"cloth":1.1,"wine":0.9,"spice":1.8,"contraband":1.2,"relic":2.0},
+    "buyDiscount":0.9,"sellBonus":1.1,
+    "rumors":[
+      "В Соляном Порту перец идёт по двойной цене — но там его не купить дёшево.",
+      "Стража на перевале усилила досмотр: контрабанду лучше не везти.",
+      "В Высоком Перевале железо дешевле, чем где-либо."
+    ],
+    "loreFragmentIds":["lore_ironford_1","lore_guild_1"]
+  },
+  {
+    "id":"city_saltport","name":"Соляной Порт","faction":"guild_salters",
+    "priceModifiers":{"grain":1.3,"salt":0.6,"iron":1.1,"cloth":0.8,"wine":1.3,"spice":1.9,"contraband":0.9,"relic":0.85},
+    "buyDiscount":0.95,"sellBonus":1.05,
+    "rumors":[
+      "В Железном Броде за соль дают втрое — соль там в дефиците.",
+      "Реликвии уходят в порту дёшево: их везут с моря.",
+      "Контрабанда в порту дешевле, чем в глубине страны."
+    ],
+    "loreFragmentIds":["lore_saltport_1","lore_guard_1"]
+  },
+  {
+    "id":"city_highpass","name":"Высокий Перевал","faction":"free_caravans",
+    "priceModifiers":{"grain":1.5,"salt":1.4,"iron":0.7,"cloth":1.4,"wine":0.7,"spice":0.95,"contraband":1.6,"relic":1.2},
+    "buyDiscount":1.0,"sellBonus":1.0,
+    "rumors":[
+      "Перец в Перевале не в чести — вези в Брод.",
+      "Вино здесь дешевле воды, но в порту за него дадут больше.",
+      "На перевале железо плавят на месте: сбыт близко."
+    ],
+    "loreFragmentIds":["lore_highpass_1","lore_highpass_2"]
+  }
+]

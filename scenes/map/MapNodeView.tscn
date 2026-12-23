@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/map_node_view.gd" id="1"]
+
+[node name="MapNodeView" type="Control"]
+layout_mode = 3
+offset_right = 72.0
+offset_bottom = 72.0
+script = ExtResource("1")

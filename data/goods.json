@@ -1,0 +1,10 @@
+[
+  {"id":"grain","name":"Зерно","basePrice":10,"weight":2,"category":"bulk","illegal":false,"tags":["perishable"]},
+  {"id":"salt","name":"Соль","basePrice":15,"weight":1,"category":"bulk","illegal":false,"tags":[]},
+  {"id":"iron","name":"Железо","basePrice":25,"weight":3,"category":"bulk","illegal":false,"tags":["heavy"]},
+  {"id":"cloth","name":"Ткань","basePrice":30,"weight":1,"category":"common","illegal":false,"tags":[]},
+  {"id":"wine","name":"Вино","basePrice":40,"weight":2,"category":"common","illegal":false,"tags":["perishable"]},
+  {"id":"spice","name":"Перец","basePrice":50,"weight":1,"category":"luxury","illegal":false,"tags":["perishable"]},
+  {"id":"contraband","name":"Контрабанда","basePrice":80,"weight":1,"category":"illegal","illegal":true,"tags":["risky"]},
+  {"id":"relic","name":"Реликвия","basePrice":120,"weight":1,"category":"luxury","illegal":false,"tags":["fragile"]}
+]

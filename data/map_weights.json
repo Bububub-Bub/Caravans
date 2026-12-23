@@ -1,0 +1,14 @@
+{
+  "node_type_weights": {"city": 30, "poi": 70},
+  "poi_subtype_weights": {"bandit_camp": 22, "guard_post": 22, "ruins": 18, "shrine": 18, "tavern": 20},
+  "map": {
+    "layers": 12, "min_nodes": 3, "max_nodes": 5,
+    "min_edges": 1, "max_edges": 3, "max_attempts": 60,
+    "min_cities_per_path": 2, "min_poi_per_path": 4
+  },
+  "balance": {
+    "start_money": 100, "inventory_capacity": 12, "target_money": 300,
+    "rest_cost": 15, "rumor_cost": 5, "rep_trade_threshold": 50,
+    "rep_min": -2, "rep_max": 2, "price_min": 1, "max_weight": 30
+  }
+}

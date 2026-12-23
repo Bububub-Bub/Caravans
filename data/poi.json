@@ -1,0 +1,58 @@
+[
+  {"id":"poi_bandit_01","subtype":"bandit_camp","title":"Лагерь бандитов","text":"На привале дымятся угли. Из тени выходят трое с копьями: «Пошлина, торговец».","loreFragmentId":"lore_bandits_1","choices":[
+    {"id":"pay","label":"Заплатить пошлину (20 монет)","condition":"money >= 20","effects":[{"type":"money","delta":-20},{"type":"status_add","statusId":"safe_passage","duration":2}],"resultText":"Бандиты довольно кивают и убирают копья."},
+    {"id":"fight","label":"Отбиться","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":60,"effects":[{"type":"inventory_loss_random","count":1},{"type":"money","delta":-10}],"resultText":"Вас обобрали и выгнали на дорогу."},
+      {"weight":40,"effects":[{"type":"money","delta":30},{"type":"status_add","statusId":"wounded","duration":2}],"resultText":"Вы отбились с добычей, но получили рану."}]}],"resultText":""}
+  ]},
+  {"id":"poi_bandit_02","subtype":"bandit_camp","title":"Засада у моста","text":"Мост перекрыт телегой, за ней — четверо в лохмотьях.","loreFragmentId":"lore_bandits_2","choices":[
+    {"id":"offer_goods","label":"Отдать часть товара","condition":"has_good(\"grain\")","effects":[{"type":"inventory_remove","goodId":"grain","qty":1},{"type":"status_add","statusId":"safe_passage","duration":2}],"resultText":"Они берут зерно и молча расступаются."},
+    {"id":"run","label":"Прорваться","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":50,"effects":[{"type":"money","delta":-15}],"resultText":"Погоня отстала, но кошель полегчал."},
+      {"weight":50,"effects":[{"type":"status_add","statusId":"wounded","duration":2},{"type":"money","delta":-5}],"resultText":"Вам достали копьём по плечу."}]}],"resultText":""}
+  ]},
+  {"id":"poi_guard_01","subtype":"guard_post","title":"Пост стражи","text":"Стражник лениво листает опись. «Контрабанда есть?»","loreFragmentId":"lore_guard_2","choices":[
+    {"id":"bribe","label":"Дать на лапу (15 монет)","condition":"money >= 15","effects":[{"type":"money","delta":-15},{"type":"status_add","statusId":"patrol","duration":2}],"resultText":"Опись закрывается, вас пропускают без досмотра."},
+    {"id":"show","label":"Показать товар","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":70,"effects":[{"type":"status_add","statusId":"patrol","duration":1}],"resultText":"Досмотр прошёл спокойно."},
+      {"weight":30,"effects":[{"type":"money","delta":-25},{"type":"status_add","statusId":"smuggler_mark","duration":3}],"resultText":"Нашли контрабанду. Штраф и отметка в бумагах."}]}],"resultText":""}
+  ]},
+  {"id":"poi_guard_02","subtype":"guard_post","title":"Застава на перевале","text":"Ветер рвёт плащи. Стражники проверяют каждую телегу.","loreFragmentId":"lore_highpass_1","choices":[
+    {"id":"wait","label":"Переждать в стороне","condition":"true","effects":[{"type":"status_add","statusId":"patrol","duration":1}],"resultText":"Вы теряете время, но проходите без вопросов."},
+    {"id":"declare","label":"Объявить груз","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":65,"effects":[{"type":"status_add","statusId":"patrol","duration":2}],"resultText":"Вас записали и пропустили."},
+      {"weight":35,"effects":[{"type":"money","delta":-20}],"resultText":"Пошлина за проезд — двадцать монет."}]}],"resultText":""}
+  ]},
+  {"id":"poi_ruins_01","subtype":"ruins","title":"Развалины башни","text":"Кладка вросла в склон. Под обвалом что-то блестит.","loreFragmentId":"lore_ruins_1","choices":[
+    {"id":"dig","label":"Копать","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":55,"effects":[{"type":"money","delta":40}],"resultText":"Под камнем — старый кошель с монетами."},
+      {"weight":45,"effects":[{"type":"status_add","statusId":"wounded","duration":2}],"resultText":"Обвал задел плечо."}]}],"resultText":""},
+    {"id":"lore","label":"Осмотреть надписи","condition":"true","effects":[{"type":"lore_unlock","loreFragmentId":"lore_ruins_2"},{"type":"status_add","statusId":"blessed","duration":2}],"resultText":"Вы разобрали древнюю строку — и будто что-то отпустило."}
+  ]},
+  {"id":"poi_ruins_02","subtype":"ruins","title":"Затонувший двор","text":"Низина, залитая водой. Из мутной глади торчат столбы.","loreFragmentId":"lore_ruins_2","choices":[
+    {"id":"wade","label":"Брести по воде","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":50,"effects":[{"type":"money","delta":30}],"resultText":"На дне — россыпь монет."},
+      {"weight":50,"effects":[{"type":"status_add","statusId":"wounded","duration":2},{"type":"money","delta":-5}],"resultText":"Вы промокли и промёрзли."}]}],"resultText":""},
+    {"id":"skip","label":"Обойти","condition":"true","effects":[{"type":"status_add","statusId":"patrol","duration":1}],"resultText":"Вы обходите низину стороной, сохранив силы."}
+  ]},
+  {"id":"poi_shrine_01","subtype":"shrine","title":"Святилище у дороги","text":"Каменный лик смотрит в никуда. У подножия — монеты и засохшие цветы.","loreFragmentId":"lore_shrine_1","choices":[
+    {"id":"offer","label":"Оставить подношение (10 монет)","condition":"money >= 10","effects":[{"type":"money","delta":-10},{"type":"random","branches":[
+      {"weight":65,"effects":[{"type":"status_add","statusId":"blessed","duration":2}],"resultText":"Тепло разливается по телу — дорога будет доброй."},
+      {"weight":35,"effects":[{"type":"status_add","statusId":"cursed","duration":2}],"resultText":"Лик остаётся безучастным. Что-то сломано."}]}],"resultText":""},
+    {"id":"pass","label":"Пройти мимо","condition":"true","effects":[{"type":"lore_unlock","loreFragmentId":"lore_shrine_2"}],"resultText":"Вы идёте дальше, не оглядываясь."}
+  ]},
+  {"id":"poi_shrine_02","subtype":"shrine","title":"Часовня без крыши","text":"Стены стоят, крыши нет. Внутри — сухой пол и запах ладана.","loreFragmentId":"lore_shrine_2","choices":[
+    {"id":"pray","label":"Помолиться","condition":"true","effects":[{"type":"random","branches":[
+      {"weight":60,"effects":[{"type":"status_add","statusId":"blessed","duration":3}],"resultText":"Тишина отвечает вам согласием."},
+      {"weight":40,"effects":[{"type":"status_add","statusId":"cursed","duration":2}],"resultText":"Вы уходите с тяжёлым сердцем."}]}],"resultText":""},
+    {"id":"rest","label":"Переждать непогоду","condition":"true","effects":[{"type":"status_remove","statusId":"wounded"}],"resultText":"Вы сидите под стеной, пока не стихнет ветер."}
+  ]},
+  {"id":"poi_tavern_01","subtype":"tavern","title":"Придорожная таверна","text":"Дымно, шумно, пахнет жареным мясом. За стойкой — женщина с ножом.","loreFragmentId":"lore_tavern_1","choices":[
+    {"id":"listen","label":"Послушать разговоры (5 монет)","condition":"money >= 5","effects":[{"type":"money","delta":-5},{"type":"status_add","statusId":"blessed","duration":2}],"resultText":"Вы узнаёте, где что дорого. Торговля пойдёт бойчее."},
+    {"id":"eat","label":"Взять похлёбку","condition":"money >= 8","effects":[{"type":"money","delta":-8},{"type":"status_remove","statusId":"wounded"}],"resultText":"Горячее снимает боль в плече."}
+  ]},
+  {"id":"poi_tavern_02","subtype":"tavern","title":"Постоялый двор «Три копья»","text":"Хозяин протирает кружки и косится на ваш тюк.","loreFragmentId":"lore_tavern_2","choices":[
+    {"id":"trade","label":"Продать лишнее (10 монет)","condition":"has_good(\"wine\")","effects":[{"type":"inventory_remove","goodId":"wine","qty":1},{"type":"money","delta":10}],"resultText":"Хозяин забирает вино и отсчитывает монеты."},
+    {"id":"sleep","label":"Снять угол на ночь (12 монет)","condition":"money >= 12","effects":[{"type":"money","delta":-12},{"type":"status_add","statusId":"patrol","duration":1}],"resultText":"Вы спите спокойно и выходите на рассвете."}
+  ]}
+]
