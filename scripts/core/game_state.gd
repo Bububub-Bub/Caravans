@@ -18,6 +18,7 @@ var rng_counter: int = 0
 var tutorial_seen_city: bool = false
 var tutorial_seen_poi: bool = false
 var rumors_bought: Array[String] = []
+var merchant_stock: Dictionary = {}
 
 func _find_slot(good_id: String) -> int:
 	for i in inventory.size():
@@ -97,7 +98,7 @@ func to_dict() -> Dictionary:
 		"rngCounter": rng_counter,
 		"tutorialSeenCity": tutorial_seen_city,
 		"tutorialSeenPoi": tutorial_seen_poi,
-		"rumorsBought": rumors_bought.duplicate(),
+		"rumorsBought": rumors_bought.duplicate(), "merchantStock": merchant_stock.duplicate(true),
 	}
 
 func apply_dict(d: Dictionary) -> void:
@@ -113,6 +114,8 @@ func apply_dict(d: Dictionary) -> void:
 	visited_nodes.clear()
 	rumors_bought.clear()
 	price_history.clear()
+	merchant_stock.clear()
+	merchant_stock = (d.get("merchantStock", {}) as Dictionary).duplicate(true)
 
 	reputation = (d.get("reputation", {}) as Dictionary).duplicate(true)
 	price_history = (d.get("priceHistory", {}) as Dictionary).duplicate(true)

@@ -1,2 +1,29 @@
-*.uid
-*.import
+# Godot 4: кэш и генерируемое
+.godot/
+*.translation
+
+# Экспортированные сборки
+build/
+export/
+*.exe
+*.x86_64
+*.pck
+*.zip
+*.dmg
+*.apk
+*.aab
+
+# ОС
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы
+.vscode/
+.idea/
+*.swp
+*~
+
+# Временное
+*.tmp
+*.bak

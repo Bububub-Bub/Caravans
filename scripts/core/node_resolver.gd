@@ -21,6 +21,7 @@ func _resolve_city(node: MapNode, state: GameState) -> String:
 	EventBus.city_entered.emit(city.id)
 	for lid in city.lore_fragment_ids:
 		LoreSystem.unlock(state, lid)
+	TradeSystem.ensure_stock(state, city)
 	return city.name
 
 func _resolve_poi(node: MapNode, state: GameState) -> String:

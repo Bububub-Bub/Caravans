@@ -8,6 +8,7 @@ const PoiDef := preload("res://scripts/data/poi_def.gd")
 const StatusDef := preload("res://scripts/data/status_def.gd")
 const LoreDef := preload("res://scripts/data/lore_def.gd")
 const ChoiceDef := preload("res://scripts/data/choice_def.gd")
+const TradeSession := preload("res://scripts/core/trade_session.gd")
 
 var _failures: int = 0
 var _checks: int = 0
@@ -19,6 +20,7 @@ func _ready() -> void:
 	_suite_condition_parser()
 	_suite_inventory()
 	_suite_economy()
+	_suite_trade()
 	_suite_status()
 	_suite_effects()
 	_suite_lore()
@@ -290,3 +292,113 @@ func _suite_save() -> void:
 				print("EXTRA: %s" % nid)
 
 	_check(loaded_size == orig_size, "восстановлен граф")
+
+func _suite_trade() -> void:
+	var city = DataLoader.cities["city_ironford"]
+	var state := GameState.new()
+	state.money = 1000
+	state.inventory_add("grain", 5)
+	state.inventory_add("spice", 1)
+
+	var session = TradeSession.new()
+	session.setup(state, city, {"salt": 4, "iron": 5})
+
+	_check(session.is_empty(), "пустая сделка")
+	_check(session.check() == "MSG_TRADE_EMPTY", "пустую сделку не принять")
+
+	_check(session.add_give("grain"), "добавление к отдаче")
+	_check(session.give_qty("grain") == 1, "счётчик отдачи")
+	_check(session.remove_give("grain"), "снятие из отдачи")
+	_check(session.give_qty("grain") == 0, "снятие обнуляет")
+	_check(not session.remove_give("grain"), "из пустой отдачи не снять")
+
+	_check(session.add_take("salt"), "добавление к получению")
+	_check(session.take_qty("salt") == 1, "счётчик получения")
+	_check(session.remove_take("salt"), "снятие из получения")
+	_check(not session.remove_take("salt"), "из пустого получения не снять")
+
+	for _i in 5:
+		session.add_give("grain")
+	_check(session.give_qty("grain") == 5, "отдаётся весь инвентарь")
+	_check(not session.add_give("grain"), "сверх инвентаря не отдать")
+	session.give.clear()
+
+	for _i in 4:
+		session.add_take("salt")
+	_check(session.take_qty("salt") == 4, "берётся весь сток")
+	_check(not session.add_take("salt"), "сверх стока не взять")
+	session.take.clear()
+
+	session.add_give("grain")
+	session.add_take("iron")
+	_check(session.player_value() > 0, "стоимость отдачи считается")
+	_check(session.merchant_value() > 0, "стоимость получения считается")
+	_check(session.balance() == session.merchant_value() - session.player_value(), "баланс корректен")
+	session.give.clear()
+	session.take.clear()
+
+	state.money = 0
+	session.add_take("iron")
+	_check(session.check() == "MSG_TRADE_MONEY", "не хватает монет")
+	state.money = 1000
+	session.take.clear()
+
+	var heavy := GameState.new()
+	heavy.money = 10000
+	heavy.inventory_add("iron", 10)
+	var heavy_session = TradeSession.new()
+	heavy_session.setup(heavy, city, {"iron": 5})
+	heavy_session.add_take("iron")
+	_check(heavy_session.check() == "MSG_TRADE_WEIGHT", "перевес блокирует")
+
+	var tight := GameState.new()
+	tight.money = 10000
+	tight.inventory_capacity = 1
+	tight.inventory_add("grain", 1)
+	var tight_session = TradeSession.new()
+	tight_session.setup(tight, city, {"salt": 2})
+	tight_session.add_take("salt")
+	_check(tight_session.check() == "MSG_TRADE_SLOTS", "нехватка слотов блокирует")
+
+	StatusSystem.add(state, "quarantine", 2)
+	session.add_give("spice")
+	_check(session.check() == "MSG_BLOCKED", "карантин блокирует сделку")
+	session.give.clear()
+	StatusSystem.remove(state, "quarantine")
+
+	state.money = 1000
+	session.add_give("grain")
+	session.add_give("grain")
+	session.add_take("salt")
+	var expected: int = session.balance()
+	_check(session.check() == "", "сделка проходит проверку")
+	_check(session.accept(), "сделка применяется")
+	_check(state.inventory_count("grain") == 3, "отданное списано")
+	_check(state.inventory_count("salt") == 1, "полученное зачислено")
+	_check(int(session.stock.get("salt", 0)) == 3, "сток уменьшен")
+	_check(state.money == 1000 - expected, "деньги списаны по балансу")
+	_check(session.is_empty(), "сделка очищена после применения")
+	_check(not session.accept(), "пустую сделку повторно не принять")
+
+	var restored := GameState.new()
+	restored.apply_dict(state.to_dict())
+	_check(restored.merchant_stock.size() == state.merchant_stock.size(), "сток переживает сериализацию")
+
+	var fresh := GameState.new()
+	TradeSystem.ensure_stock(fresh, city)
+	_check(fresh.merchant_stock.has(city.id), "сток создаётся на приходе")
+	var stock: Dictionary = fresh.merchant_stock[city.id]
+	_check(stock.size() >= 3 and stock.size() <= 6, "в стоке 3-6 позиций")
+	stock["salt"] = 8
+	TradeSystem.ensure_stock(fresh, city)
+	_check(int(fresh.merchant_stock[city.id].get("salt", 0)) == 8, "пополнение не превышает кап")
+
+	var twice := GameState.new()
+	TradeSystem.ensure_stock(twice, city)
+	var before: Dictionary = (twice.merchant_stock[city.id] as Dictionary).duplicate()
+	TradeSystem.ensure_stock(twice, city)
+	var grew := false
+	for gid in before.keys():
+		if int(twice.merchant_stock[city.id].get(gid, 0)) > int(before.get(gid, 0)):
+			grew = true
+	_check(grew, "повторный приход пополняет сток")
