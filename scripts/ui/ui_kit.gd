@@ -90,7 +90,16 @@ func icon(path: String, size: int = 48) -> TextureRect:
 	return tr
 
 func good_icon(good_id: String, size: int = 40) -> TextureRect:
-	return icon("res://assets/icons/goods/%s.svg" % good_id, size)
+	var tr := TextureRect.new()
+	for ext in ["svg", "png"]:
+		var p := "res://assets/icons/goods/%s.%s" % [good_id, ext]
+		if ResourceLoader.exists(p):
+			tr.texture = load(p)
+			break
+	tr.custom_minimum_size = Vector2(size, size)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return tr
 
 func node_icon(subtype: String, node_type: String, size: int = 64) -> TextureRect:
 	return icon("res://assets/icons/nodes/%s.svg" % ("city" if node_type == "city" else subtype), size)

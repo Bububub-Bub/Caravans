@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsrao5j3jvixo"
-path="res://.godot/imported/cloth.svg-d464954675f8705ba95a009ae5c94afb.ctex"
+uid="uid://havohaqr6dbd"
+path="res://.godot/imported/cloth.png-ccf19528f05ead8626d92911f76a877c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/goods/cloth.svg"
-dest_files=["res://.godot/imported/cloth.svg-d464954675f8705ba95a009ae5c94afb.ctex"]
+source_file="res://assets/icons/goods/cloth.png"
+dest_files=["res://.godot/imported/cloth.png-ccf19528f05ead8626d92911f76a877c.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
