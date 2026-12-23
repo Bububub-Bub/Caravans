@@ -7,7 +7,7 @@ const SCREEN_SCENES := {
 	"PoiScreen": "res://scenes/poi/PoiScreen.tscn",
 	"JournalScreen": "res://scenes/journal/JournalScreen.tscn",
 	"ActSummaryScreen": "res://scenes/summary/ActSummaryScreen.tscn",
-	"GameOverScreen": "res://scenes/summary/GameOverScreen.tscn",
+	"GameOverScreen": "res://scenes/summary/GameOverScreen.tscn", "TradeScreen": "res://scenes/trade/TradeScreen.tscn",
 }
 
 var _screens: Control

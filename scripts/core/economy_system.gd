@@ -7,6 +7,9 @@ const CityDef := preload("res://scripts/data/city_def.gd")
 func _balance() -> Dictionary:
 	return DataLoader.map_weights.get("balance", {})
 
+func register_turnover(state: GameState, city: CityDef, amount: int) -> void:
+	_register_turnover(state, city, amount)
+
 func buy_price(good: GoodDef, city: CityDef, state: GameState) -> int:
 	if good == null or city == null or state == null:
 		return int(_balance().get("price_min", 1))

@@ -99,11 +99,29 @@ func status_icon(status_id: String, size: int = 32) -> TextureRect:
 	return icon("res://assets/icons/statuses/%s.svg" % status_id, size)
 
 func toast(root: Control, text: String) -> void:
-	var p := PanelContainer.new()
-	p.add_child(label(text, ACCENT, 18))
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	p.position.y = 120
-	root.add_child(p)
+	var holder := Control.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(holder)
+
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_ALT
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", style)
+	var text_label := label(text, ACCENT, 18)
+	text_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	panel.add_child(text_label)
+	holder.add_child(panel)
+
+	await root.get_tree().process_frame
+	panel.position = Vector2((root.size.x - panel.size.x) * 0.5, 130)
+
 	var tween := root.create_tween()
-	tween.tween_property(p, "modulate:a", 0.0, 2.0)
-	tween.tween_callback(p.queue_free)
+	tween.tween_interval(1.5)
+	tween.tween_property(panel, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(holder.queue_free)

@@ -8,9 +8,6 @@ func generate(seed_value: int, config: Dictionary) -> MapGraph:
 	var first_errors: Array[String] = []
 	for i in attempts:
 		var graph := _build(seed_value + i, config)
-		if graph.nodes_by_id.size() != graph.all_nodes().size():
-			push_error("MapGenerator: орфан! nodes_by_id=%d, in layers=%d"
-				% [graph.nodes_by_id.size(), graph.all_nodes().size()])
 		if graph == null:
 			continue
 		var errors := graph.validate(config)
@@ -50,13 +47,9 @@ func _build(seed_value: int, config: Dictionary) -> MapGraph:
 		if layer_idx > 0:
 			_connect(graph.layers[layer_idx - 1], nodes, rng, map_cfg)
 
-	print("SEED ", seed_value, " after build: layer0=", graph.layers[0].size(), " total=", graph.all_nodes().size())
 	_assign_types(graph, rng, config)
-	print("SEED ", seed_value, " after types: layer0=", graph.layers[0].size())
 	_repair(graph, config)
-	print("SEED ", seed_value, " after repair: layer0=", graph.layers[0].size())
 	_assign_refs(graph, rng)
-	print("SEED ", seed_value, " after refs: layer0=", graph.layers[0].size())
 	return graph
 
 func _connect(from_nodes: Array, to_nodes: Array, rng: RandomNumberGenerator, cfg: Dictionary) -> void:

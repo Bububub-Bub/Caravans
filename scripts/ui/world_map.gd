@@ -44,12 +44,13 @@ func _rebuild() -> void:
 		return
 	for node in Game.graph.all_nodes():
 		var view := NODE_SCENE.instantiate()
-		_nodes_layer.add_child(view)
 		view.node_id = node.id
 		view.node_type = node.node_type
 		view.subtype = node.subtype
-		view.node_clicked.connect(_on_node_clicked)
 		_views[node.id] = view
+		view.node_clicked.connect(_on_node_clicked)
+		_nodes_layer.add_child(view)
+	_refresh_states()
 
 func _layout() -> void:
 	if Game.graph == null or _views.is_empty():

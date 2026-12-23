@@ -10,29 +10,54 @@ var _inventory_panel: PopupPanel
 var _inventory_grid: GridContainer
 
 func _ready() -> void:
-	var top := HBoxContainer.new()
-	top.position = Vector2(24, 18)
-	top.add_theme_constant_override("separation", 16)
-	add_child(top)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
 
-	_money_label = UiKit.label("", UiKit.ACCENT, 24)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(column)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(top)
+
+	_money_label = UiKit.label("", UiKit.ACCENT, 26)
+	_money_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_money_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_money_label)
 
+	_slots_label = UiKit.label("", UiKit.MUTED, 16)
+	_slots_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_slots_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_slots_label)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(spacer)
+
 	var inventory_button := UiKit.button(tr("HUD_INVENTORY"))
+	inventory_button.custom_minimum_size = Vector2(130, 40)
+	inventory_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inventory_button.pressed.connect(_toggle_inventory)
 	top.add_child(inventory_button)
 
 	var journal_button := UiKit.button(tr("HUD_JOURNAL"))
+	journal_button.custom_minimum_size = Vector2(130, 40)
+	journal_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	journal_button.pressed.connect(func() -> void: Router.push("JournalScreen"))
 	top.add_child(journal_button)
 
-	_slots_label = UiKit.label("", UiKit.MUTED, 16)
-	top.add_child(_slots_label)
-
 	_status_bar = HBoxContainer.new()
-	_status_bar.position = Vector2(24, 76)
 	_status_bar.add_theme_constant_override("separation", 8)
-	add_child(_status_bar)
+	_status_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_status_bar)
 
 	_inventory_panel = PopupPanel.new()
 	add_child(_inventory_panel)
@@ -87,9 +112,11 @@ func _refresh_inventory() -> void:
 		box.add_child(UiKit.good_icon(str(slot.get("goodId", "")), 36))
 		var def: GoodDef = DataLoader.goods.get(str(slot.get("goodId", "")))
 		var good_name := def.name if def != null else str(slot.get("goodId", ""))
-		box.add_child(UiKit.label("%s ×%d" % [good_name, int(slot.get("qty", 0))], UiKit.TEXT, 14))
+		var name_label := UiKit.label("%s ×%d" % [good_name, int(slot.get("qty", 0))], UiKit.TEXT, 14)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		box.add_child(name_label)
 
-func _refresh_statuses() -> void:
+func _refresh_statuses(_status_id: String = "") -> void:
 	for child in _status_bar.get_children():
 		child.queue_free()
 	if Game.state == null:
@@ -109,5 +136,7 @@ func _refresh_statuses() -> void:
 		var row := HBoxContainer.new()
 		panel.add_child(row)
 		row.add_child(UiKit.status_icon(sid, 24))
-		row.add_child(UiKit.label(str(entry.get("remaining", 0)), color, 16))
+		var left := UiKit.label(str(entry.get("remaining", 0)), color, 16)
+		left.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(left)
 		_status_bar.add_child(panel)

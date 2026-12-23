@@ -43,17 +43,18 @@ func _add_tab(content: Control, title_key: String) -> void:
 	_tabs.set_tab_title(_tabs.get_tab_count() - 1, tr(title_key))
 
 func _build_market() -> void:
-	var scroll := ScrollContainer.new()
-	scroll.name = "MarketTab"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	_add_tab(scroll, "CITY_MARKET")
+	var box := VBoxContainer.new()
+	box.name = "MarketTab"
+	_add_tab(box, "CITY_MARKET")
+
+	var trade := UiKit.button(tr("CITY_TRADE"))
+	trade.custom_minimum_size = Vector2(0, 48)
+	trade.pressed.connect(_on_trade)
+	box.add_child(trade)
 
 	for good in DataLoader.goods.values():
 		var panel := PanelContainer.new()
-		list.add_child(panel)
+		box.add_child(panel)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		panel.add_child(row)
@@ -61,14 +62,9 @@ func _build_market() -> void:
 		row.add_child(UiKit.label(good.name, UiKit.TEXT, 18))
 		var prices := UiKit.label("", UiKit.MUTED, 16)
 		prices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		prices.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(prices)
-		var buy := UiKit.button(tr("CITY_BUY"))
-		buy.pressed.connect(_trade.bind(good.id, true))
-		row.add_child(buy)
-		var sell := UiKit.button(tr("CITY_SELL"))
-		sell.pressed.connect(_trade.bind(good.id, false))
-		row.add_child(sell)
-		_market_rows[good.id] = {"prices": prices, "buy": buy, "sell": sell}
+		_market_rows[good.id] = prices
 	_refresh_market()
 
 func _refresh_market() -> void:
@@ -76,25 +72,12 @@ func _refresh_market() -> void:
 		return
 	for gid in _market_rows.keys():
 		var good: GoodDef = DataLoader.goods[gid]
-		var row: Dictionary = _market_rows[gid]
-		(row["prices"] as Label).text = "%s %d / %s %d" % [
+		(_market_rows[gid] as Label).text = "%s %d / %s %d" % [
 			tr("CITY_PRICE_BUY"), EconomySystem.buy_price(good, _city, Game.state),
 			tr("CITY_PRICE_SELL"), EconomySystem.sell_price(good, _city, Game.state)]
-		(row["buy"] as Button).disabled = not EconomySystem.can_buy(gid, 1, _city, Game.state)
-		(row["sell"] as Button).disabled = not EconomySystem.can_sell(gid, 1, _city, Game.state)
 
-func _trade(good_id: String, is_buy: bool) -> void:
-	var ok := EconomySystem.apply_buy(good_id, 1, _city, Game.state) if is_buy else EconomySystem.apply_sell(good_id, 1, _city, Game.state)
-	if not ok:
-		var message := tr("MSG_NO_MONEY")
-		if is_buy and StatusSystem.blocks_good(Game.state, good_id):
-			message = tr("MSG_BLOCKED")
-		elif is_buy and Game.state.inventory_count(good_id) <= 0 and Game.state.inventory_free_slots() <= 0:
-			message = tr("MSG_NO_SLOTS")
-		elif not is_buy:
-			message = tr("MSG_NO_GOOD")
-		UiKit.toast(self, message)
-	_refresh_market()
+func _on_trade() -> void:
+	Router.push("TradeScreen", {"city_id": _city.id})
 
 func _build_rumors() -> void:
 	var box := VBoxContainer.new()
