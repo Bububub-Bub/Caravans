@@ -96,13 +96,13 @@ func icon(dir_name: String, id: String, size: int = 48) -> TextureRect:
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	return tr
 
-func good_icon(good_id: String, size: int = 40) -> TextureRect:
+func good_icon(good_id: String, size: int = 34) -> TextureRect:
 	return icon("goods", good_id, size)
 
-func node_icon(subtype: String, node_type: String, size: int = 64) -> TextureRect:
+func node_icon(subtype: String, node_type: String, size: int = 68) -> TextureRect:
 	return icon("nodes", "city" if node_type == "city" else subtype, size)
 
-func status_icon(status_id: String, size: int = 32) -> TextureRect:
+func status_icon(status_id: String, size: int = 34) -> TextureRect:
 	return icon("statuses", status_id, size)
 
 func toast(root: Control, text: String) -> void:

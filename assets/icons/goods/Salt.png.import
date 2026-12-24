@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8x8ub3njti0i"
-path="res://.godot/imported/salt.svg-4b3bddf960a899714c7df79dfdda1912.ctex"
+uid="uid://yh0v41rljglj"
+path="res://.godot/imported/Salt.png-8af1e4061af980a4d9ce9b935c6455d3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/goods/salt.svg"
-dest_files=["res://.godot/imported/salt.svg-4b3bddf960a899714c7df79dfdda1912.ctex"]
+source_file="res://assets/icons/goods/Salt.png"
+dest_files=["res://.godot/imported/Salt.png-8af1e4061af980a4d9ce9b935c6455d3.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

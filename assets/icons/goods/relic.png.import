@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dw51slyqw0rpn"
-path="res://.godot/imported/contraband.svg-60abfd4a43f6f705d50e9cb75dac269e.ctex"
+uid="uid://dp7oc00ndgcu4"
+path="res://.godot/imported/relic.png-d0b53d1722610b1d23f66f1be8a175b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/goods/contraband.svg"
-dest_files=["res://.godot/imported/contraband.svg-60abfd4a43f6f705d50e9cb75dac269e.ctex"]
+source_file="res://assets/icons/goods/relic.png"
+dest_files=["res://.godot/imported/relic.png-d0b53d1722610b1d23f66f1be8a175b6.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
