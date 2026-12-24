@@ -73,7 +73,7 @@
   "MSG_BLOCKED": "Товар на карантине",
   "MSG_NO_NODES": "Нет доступных узлов",
   "STATUS_REMAINING": "Осталось переходов",
-"CITY_TRADE": "Торговать",
+  "CITY_TRADE": "Торговать",
   "TRADE_TITLE": "Торговля",
   "TRADE_YOU": "Вы",
   "TRADE_THEM": "Торговец",
@@ -90,5 +90,8 @@
   "MSG_TRADE_EMPTY": "Сделка пуста",
   "MSG_TRADE_MONEY": "Не хватает монет",
   "MSG_TRADE_WEIGHT": "Слишком тяжёлый груз",
-  "MSG_TRADE_SLOTS": "Не хватает слотов"
+  "MSG_TRADE_SLOTS": "Не хватает слотов",
+  "CITY_STOCK": "в наличии",
+  "CITY_NO_STOCK": "нет в наличии",
+  "TRADE_NO_GOODS": "Инвентарь пуст",
 }

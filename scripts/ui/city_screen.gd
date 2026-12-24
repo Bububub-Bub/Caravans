@@ -5,7 +5,7 @@ const GoodDef := preload("res://scripts/data/good_def.gd")
 
 var _city: CityDef
 var _tabs: TabContainer
-var _market_rows: Dictionary = {}
+var _market_list: VBoxContainer
 
 func setup(params: Dictionary) -> void:
 	_city = DataLoader.cities.get(str(params.get("city_id", "")))
@@ -52,32 +52,62 @@ func _build_market() -> void:
 	trade.pressed.connect(_on_trade)
 	box.add_child(trade)
 
-	for good in DataLoader.goods.values():
-		var panel := PanelContainer.new()
-		box.add_child(panel)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		panel.add_child(row)
-		row.add_child(UiKit.good_icon(good.id))
-		row.add_child(UiKit.label(good.name, UiKit.TEXT, 18))
-		var prices := UiKit.label("", UiKit.MUTED, 16)
-		prices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		prices.autowrap_mode = TextServer.AUTOWRAP_OFF
-		row.add_child(prices)
-		_market_rows[good.id] = prices
+	_market_list = VBoxContainer.new()
+	_market_list.add_theme_constant_override("separation", 6)
+	box.add_child(_market_list)
 	_refresh_market()
-
-func _refresh_market() -> void:
-	if Game.state == null:
-		return
-	for gid in _market_rows.keys():
-		var good: GoodDef = DataLoader.goods[gid]
-		(_market_rows[gid] as Label).text = "%s %d / %s %d" % [
-			tr("CITY_PRICE_BUY"), EconomySystem.buy_price(good, _city, Game.state),
-			tr("CITY_PRICE_SELL"), EconomySystem.sell_price(good, _city, Game.state)]
 
 func _on_trade() -> void:
 	Router.push("TradeScreen", {"city_id": _city.id})
+
+func _refresh_market() -> void:
+	if Game.state == null or _market_list == null:
+		return
+	if not Game.state.merchant_stock.has(_city.id):
+		TradeSystem.ensure_stock(Game.state, _city)
+	var stock: Dictionary = Game.state.merchant_stock.get(_city.id, {})
+
+	for child in _market_list.get_children():
+		child.queue_free()
+
+	var stocked: Array = []
+	var missing: Array = []
+	for gid in DataLoader.goods.keys():
+		if int(stock.get(gid, 0)) > 0:
+			stocked.append(gid)
+		else:
+			missing.append(gid)
+	stocked.sort()
+	missing.sort()
+
+	for gid in stocked:
+		_market_list.add_child(_market_row(gid, int(stock.get(gid, 0))))
+	for gid in missing:
+		_market_list.add_child(_market_row(gid, 0))
+
+func _market_row(gid: String, qty: int) -> PanelContainer:
+	var good: GoodDef = DataLoader.goods[gid]
+	var panel := PanelContainer.new()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	row.add_child(UiKit.good_icon(gid))
+	row.add_child(UiKit.label(good.name, UiKit.TEXT, 18))
+
+	var info := UiKit.label("", UiKit.MUTED, 16)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.add_child(info)
+
+	if qty > 0:
+		info.text = "%s %d / %s %d · %s %d" % [
+			tr("CITY_PRICE_BUY"), EconomySystem.buy_price(good, _city, Game.state),
+			tr("CITY_PRICE_SELL"), EconomySystem.sell_price(good, _city, Game.state),
+			tr("CITY_STOCK"), qty]
+	else:
+		info.text = tr("CITY_NO_STOCK")
+		panel.modulate = Color(1, 1, 1, 0.45)
+	return panel
 
 func _build_rumors() -> void:
 	var box := VBoxContainer.new()

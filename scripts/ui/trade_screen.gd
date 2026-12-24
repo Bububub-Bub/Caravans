@@ -126,6 +126,9 @@ func _refresh() -> void:
 func _fill_player() -> void:
 	for child in _player_grid.get_children():
 		child.queue_free()
+	if Game.state.inventory.is_empty():
+		_player_grid.add_child(UiKit.label(tr("TRADE_NO_GOODS"), UiKit.MUTED, 15))
+		return
 	for slot in Game.state.inventory:
 		var gid := str(slot.get("goodId", ""))
 		var good: GoodDef = DataLoader.goods.get(gid)
@@ -151,19 +154,33 @@ func _fill_merchant() -> void:
 		var price: int = EconomySystem.buy_price(good, _city, Game.state)
 		_merchant_grid.add_child(_cell(gid, good.name, left, price, "take"))
 
-func _cell(gid: String, good_name: String, left: int, price: int, mode: String) -> Button:
+func _cell(gid: String, good_name: String, left: int, price: int, mode: String) -> Control:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(0, 52)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+
+	row.add_child(UiKit.good_icon(gid, 34))
+
+	var text := UiKit.label("%s ×%d — %d" % [good_name, left, price], UiKit.TEXT, 17)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(text)
+
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 48)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var path := "res://assets/icons/goods/%s.svg" % gid
-	if ResourceLoader.exists(path):
-		button.icon = load(path)
-		button.expand_icon = true
-	button.text = "  %s ×%d  —  %d" % [good_name, left, price]
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
 	button.disabled = left <= 0
 	button.pressed.connect(_on_cell_press.bind(gid, mode))
 	button.gui_input.connect(_on_cell_input.bind(gid, mode))
-	return button
+	panel.add_child(button)
+
+	if left <= 0:
+		panel.modulate = Color(1, 1, 1, 0.5)
+	return panel
 
 func _on_cell_press(gid: String, mode: String) -> void:
 	if mode == "give":
