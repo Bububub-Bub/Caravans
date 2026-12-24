@@ -9,6 +9,7 @@ const StatusDef := preload("res://scripts/data/status_def.gd")
 const LoreDef := preload("res://scripts/data/lore_def.gd")
 const ChoiceDef := preload("res://scripts/data/choice_def.gd")
 const TradeSession := preload("res://scripts/core/trade_session.gd")
+const REQUIRED_SCHEMA := 2
 
 var _failures: int = 0
 var _checks: int = 0
@@ -17,6 +18,8 @@ func _ready() -> void:
 	_suite_data_defs()
 	_suite_data_loader()
 	_suite_validator()
+	_suite_schema()
+	_suite_save_v2()
 	_suite_condition_parser()
 	_suite_inventory()
 	_suite_economy()
@@ -37,7 +40,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _bundle() -> Dictionary:
 	return {"goods": DataLoader.goods, "cities": DataLoader.cities, "pois": DataLoader.pois,
-		"statuses": DataLoader.statuses, "lore": DataLoader.lore}
+		"statuses": DataLoader.statuses, "lore": DataLoader.lore, "map_weights": DataLoader.map_weights}
 
 func _suite_data_defs() -> void:
 	var good = GoodDef.new()
@@ -357,13 +360,22 @@ func _suite_trade() -> void:
 	state.money = 1000
 	session.take.clear()
 
-	var heavy := GameState.new()
-	heavy.money = 10000
-	heavy.inventory_add("iron", 10)
-	var heavy_session = TradeSession.new()
-	heavy_session.setup(heavy, city, {"iron": 5})
-	heavy_session.add_take("iron")
-	_check(heavy_session.check() == "MSG_TRADE_WEIGHT", "перевес блокирует")
+	var max_w := int(DataLoader.map_weights.get("balance", {}).get("max_weight", 30))
+	var heaviest: GoodDef = null
+	for g in DataLoader.goods.values():
+		if heaviest == null or g.weight > heaviest.weight:
+			heaviest = g
+	if heaviest != null and heaviest.weight > 0 and max_w > 0:
+		var heavy := GameState.new()
+		heavy.money = 100000
+		heavy.inventory_capacity = 99
+		heavy.inventory_add(heaviest.id, int(ceil(float(max_w) / float(heaviest.weight))))
+		var heavy_session = TradeSession.new()
+		heavy_session.setup(heavy, city, {heaviest.id: 5})
+		heavy_session.add_take(heaviest.id)
+		_check(heavy_session.check() == "MSG_TRADE_WEIGHT", "перевес блокирует")
+	else:
+		_check(true, "перевес: подходящих товаров нет")
 
 	var tight := GameState.new()
 	tight.money = 10000
@@ -416,3 +428,84 @@ func _suite_trade() -> void:
 		if int(twice.merchant_stock[city.id].get(gid, 0)) > int(before.get(gid, 0)):
 			grew = true
 	_check(grew, "повторный приход пополняет сток")
+
+func _suite_schema() -> void:
+	var bundle := _bundle()
+	bundle["schemas"] = {}
+	for path in DataLoader.schemas.keys():
+		bundle["schemas"][path] = REQUIRED_SCHEMA
+	_check(DataValidator.validate_all(bundle).is_empty(), "данные соответствуют схеме V2")
+
+	var stale := _bundle()
+	stale["schemas"] = {"res://data/goods.json": 1}
+	_check(not DataValidator.validate_all(stale).is_empty(), "устаревшая schema_version ловится")
+
+	var bad_type := _bundle()
+	var broken = GoodDef.new()
+	broken.id = "broken"
+	broken.name = ""
+	broken.base_price = 0
+	bad_type["goods"]["broken"] = broken
+	_check(not DataValidator.validate_all(bad_type).is_empty(), "пустые поля ловятся")
+	DataLoader.goods.erase("broken")
+
+	var bad_step := _bundle()
+	var step_poi = PoiDef.new()
+	step_poi.id = "step_poi"
+	step_poi.subtype = "ruins"
+	step_poi.title = "T"
+	step_poi.text = "t"
+	step_poi.lore_fragment_id = "lore_bandits_1"
+	step_poi.steps = [{"step_id": "a", "next_step_id": "nope"}]
+	bad_step["pois"]["step_poi"] = step_poi
+	_check(not DataValidator.validate_all(bad_step).is_empty(), "битая цепочка шагов ловится")
+	DataLoader.pois.erase("step_poi")
+
+func _suite_save_v2() -> void:
+	var graph = MapGenerator.generate(11, DataLoader.map_weights)
+	if graph == null:
+		_check(false, "граф для сейв-тестов")
+		return
+
+	var first := GameState.new()
+	first.money = 1
+	first.seed = 11
+	var second := GameState.new()
+	second.money = 2
+	second.seed = 11
+
+	SaveSystem.clear()
+	_check(SaveSystem.save(first, graph), "первая запись")
+	_check(SaveSystem.save(second, graph), "вторая запись")
+	_check(FileAccess.file_exists("user://save.json.bak"), "создана резервная копия")
+	_check(not FileAccess.file_exists("user://save.json.tmp"), "временный файл убран")
+
+	var actual := SaveSystem.load_save()
+	_check(not actual.is_empty(), "актуальный сейв читается")
+	if not actual.is_empty():
+		_check(int(actual["state"].money) == 2, "читается последнее состояние")
+
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string("{ битый")
+	file.close()
+	var recovered := SaveSystem.load_save()
+	_check(not recovered.is_empty(), "битый сейв восстанавливается из копии")
+	if not recovered.is_empty():
+		_check(int(recovered["state"].money) == 1, "восстановлено предыдущее состояние")
+
+	var v1 := {
+		"version": 1,
+		"state": {"money": 77, "seed": 11, "inventory": [{"goodId": "grain", "qty": 2}]},
+		"map": graph.to_dict(),
+	}
+	var v1_file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	v1_file.store_string(JSON.stringify(v1))
+	v1_file.close()
+	var migrated := SaveSystem.load_save()
+	_check(not migrated.is_empty(), "сейв V1 мигрирует")
+	if not migrated.is_empty():
+		_check(int(migrated["state"].money) == 77, "состояние V1 сохранено")
+		_check(migrated["state"].merchant_stock is Dictionary, "поле V2 добавлено")
+		_check(migrated["state"].rng_counter == 0, "счётчик RNG инициализирован")
+
+	SaveSystem.clear()

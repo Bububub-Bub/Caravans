@@ -8,6 +8,7 @@ var ACCENT := Color(0.87, 0.69, 0.30)
 var BUFF := Color(0.35, 0.80, 0.45)
 var DEBUFF := Color(0.88, 0.36, 0.36)
 var MUTED := Color(0.55, 0.55, 0.62)
+const ICON_EXTS := ["png", "webp", "svg"]
 
 func theme() -> Theme:
 	var t := Theme.new()
@@ -80,32 +81,29 @@ func button(text: String) -> Button:
 	b.custom_minimum_size = Vector2(0, 40)
 	return b
 
-func icon(path: String, size: int = 48) -> TextureRect:
+func texture_for(dir_name: String, id: String) -> Texture2D:
+	for ext in ICON_EXTS:
+		var path := "res://assets/icons/%s/%s.%s" % [dir_name, id, ext]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+func icon(dir_name: String, id: String, size: int = 48) -> TextureRect:
 	var tr := TextureRect.new()
-	if ResourceLoader.exists(path):
-		tr.texture = load(path)
+	tr.texture = texture_for(dir_name, id)
 	tr.custom_minimum_size = Vector2(size, size)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	return tr
 
 func good_icon(good_id: String, size: int = 40) -> TextureRect:
-	var tr := TextureRect.new()
-	for ext in ["svg", "png"]:
-		var p := "res://assets/icons/goods/%s.%s" % [good_id, ext]
-		if ResourceLoader.exists(p):
-			tr.texture = load(p)
-			break
-	tr.custom_minimum_size = Vector2(size, size)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	return tr
+	return icon("goods", good_id, size)
 
 func node_icon(subtype: String, node_type: String, size: int = 64) -> TextureRect:
-	return icon("res://assets/icons/nodes/%s.svg" % ("city" if node_type == "city" else subtype), size)
+	return icon("nodes", "city" if node_type == "city" else subtype, size)
 
 func status_icon(status_id: String, size: int = 32) -> TextureRect:
-	return icon("res://assets/icons/statuses/%s.svg" % status_id, size)
+	return icon("statuses", status_id, size)
 
 func toast(root: Control, text: String) -> void:
 	var holder := Control.new()

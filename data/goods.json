@@ -1,10 +1,89 @@
-[
-  {"id":"grain","name":"Зерно","basePrice":10,"weight":2,"category":"bulk","illegal":false,"tags":["perishable"]},
-  {"id":"salt","name":"Соль","basePrice":15,"weight":1,"category":"bulk","illegal":false,"tags":[]},
-  {"id":"iron","name":"Железо","basePrice":25,"weight":3,"category":"bulk","illegal":false,"tags":["heavy"]},
-  {"id":"cloth","name":"Ткань","basePrice":30,"weight":1,"category":"common","illegal":false,"tags":[]},
-  {"id":"wine","name":"Вино","basePrice":40,"weight":2,"category":"common","illegal":false,"tags":["perishable"]},
-  {"id":"spice","name":"Перец","basePrice":50,"weight":1,"category":"luxury","illegal":false,"tags":["perishable"]},
-  {"id":"contraband","name":"Контрабанда","basePrice":80,"weight":1,"category":"illegal","illegal":true,"tags":["risky"]},
-  {"id":"relic","name":"Реликвия","basePrice":120,"weight":1,"category":"luxury","illegal":false,"tags":["fragile"]}
-]
+{
+	"items": [
+		{
+			"basePrice": 10.0,
+			"category": "bulk",
+			"id": "grain",
+			"illegal": false,
+			"name": "Зерно",
+			"tags": [
+				"perishable"
+			],
+			"weight": 2.0
+		},
+		{
+			"basePrice": 15.0,
+			"category": "bulk",
+			"id": "salt",
+			"illegal": false,
+			"name": "Соль",
+			"tags": [],
+			"weight": 1.0
+		},
+		{
+			"basePrice": 25.0,
+			"category": "bulk",
+			"id": "iron",
+			"illegal": false,
+			"name": "Железо",
+			"tags": [
+				"heavy"
+			],
+			"weight": 3.0
+		},
+		{
+			"basePrice": 30.0,
+			"category": "common",
+			"id": "cloth",
+			"illegal": false,
+			"name": "Ткань",
+			"tags": [],
+			"weight": 1.0
+		},
+		{
+			"basePrice": 40.0,
+			"category": "common",
+			"id": "wine",
+			"illegal": false,
+			"name": "Вино",
+			"tags": [
+				"perishable"
+			],
+			"weight": 2.0
+		},
+		{
+			"basePrice": 50.0,
+			"category": "luxury",
+			"id": "spice",
+			"illegal": false,
+			"name": "Перец",
+			"tags": [
+				"perishable"
+			],
+			"weight": 1.0
+		},
+		{
+			"basePrice": 80.0,
+			"category": "illegal",
+			"id": "contraband",
+			"illegal": true,
+			"name": "Контрабанда",
+			"tags": [
+				"risky"
+			],
+			"weight": 1.0
+		},
+		{
+			"basePrice": 120.0,
+			"category": "luxury",
+			"id": "relic",
+			"illegal": false,
+			"name": "Реликвия",
+			"tags": [
+				"fragile"
+			],
+			"weight": 1.0
+		}
+	],
+	"schema_version": 2
+}

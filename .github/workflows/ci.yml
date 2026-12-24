@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [Masta]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot
+        run: |
+          curl -sSLo godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip && chmod +x Godot_v4.8-stable_linux.x86_64
+      - name: Импорт проекта
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --editor --quit --path .
+      - name: Валидация данных
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . tests/ValidateData.tscn
+      - name: Тесты
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . tests/TestRunner.tscn
