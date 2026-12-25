@@ -14,6 +14,25 @@ jobs:
         run: |
           curl -sSLo godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip && chmod +x Godot_v4.8-stable_linux.x86_64
+      - name: Validate loc_ru.json
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          path = "data/loc_ru.json"
+          try:
+              with open(path, encoding="utf-8") as f:
+                  data = json.load(f)
+          except FileNotFoundError:
+              sys.exit(f"{path}: файл отсутствует")
+          except json.JSONDecodeError as e:
+              sys.exit(f"{path}: {e}")
+          if not isinstance(data, dict) or not data:
+              sys.exit(f"{path}: ожидается непустой JSON-объект")
+          bad = [k for k, v in data.items() if not isinstance(k, str) or not k or not isinstance(v, str) or not v.strip()]
+          if bad:
+              sys.exit(f"{path}: пустые ключи/значения: {bad[:10]}")
+          print(f"{path}: ok, {len(data)} ключей")
+          PY
       - name: Импорт проекта
         run: ./Godot_v4.8-stable_linux.x86_64 --headless --editor --quit --path .
       - name: Валидация данных
