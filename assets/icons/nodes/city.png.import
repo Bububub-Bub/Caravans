@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0atyvwqk1lla"
-path="res://.godot/imported/tavern.svg-36d9a2edf30b59e4278a119f8d9e89e1.ctex"
+uid="uid://c86uac36icwcj"
+path="res://.godot/imported/city.png-420509d5d70b7674cbc4ab773b22216b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/nodes/tavern.svg"
-dest_files=["res://.godot/imported/tavern.svg-36d9a2edf30b59e4278a119f8d9e89e1.ctex"]
+source_file="res://assets/icons/nodes/city.png"
+dest_files=["res://.godot/imported/city.png-420509d5d70b7674cbc4ab773b22216b.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
