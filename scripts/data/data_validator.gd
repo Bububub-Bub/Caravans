@@ -5,7 +5,7 @@ const REQUIRED_SCHEMA := 2
 const KNOWN_EFFECTS := [
 	"money", "inventory_add", "inventory_remove", "inventory_loss_random",
 	"status_add", "status_remove", "lore_unlock", "reputation", "price_mod",
-	"random", "choice",
+	"guard_search", "random", "choice",
 ]
 const KINDS := ["buff", "debuff"]
 const CATEGORIES := ["history", "factions", "places", "people"]
@@ -80,6 +80,7 @@ func validate_all(data: Dictionary) -> Array[String]:
 	_check_duplicates(pois, "POI", errors)
 	_check_duplicates(lore, "лор", errors)
 	_check_arbitrage(goods, cities, errors)
+	_check_factions(cities, weights, errors)
 	_check_balance(weights, errors)
 	return errors
 
@@ -132,6 +133,19 @@ func _validate_effect(e: Dictionary, where: String, goods: Dictionary, statuses:
 		var sid := str(e.get("statusId", ""))
 		if not statuses.has(sid):
 			errors.append("%s: неизвестный статус %s" % [where, sid])
+	if t == "guard_search":
+		if float(e.get("baseFine", 0)) < 1.0:
+			errors.append("%s: guard_search без положительного baseFine" % where)
+		for key in ["fineStatusId", "cleanStatusId"]:
+			var sid2 := str(e.get(key, ""))
+			if sid2 != "" and not statuses.has(sid2):
+				errors.append("%s: guard_search ссылается на неизвестный статус %s" % [where, sid2])
+	if t == "price_mod":
+		if str(e.get("cityId", "")) == "":
+			errors.append("%s: price_mod без cityId" % where)
+		var pgid := str(e.get("goodId", ""))
+		if pgid != "" and not goods.has(pgid):
+			errors.append("%s: price_mod по неизвестному товару %s" % [where, pgid])
 
 func _require_str(obj, field: String, where: String, errors: Array[String]) -> void:
 	_require_str_field(obj, field, where, errors)
@@ -165,6 +179,12 @@ func _check_arbitrage(goods: Dictionary, cities: Dictionary, errors: Array[Strin
 		if not cheap or not pricey:
 			errors.append("товар %s без арбитражной вилки между городами" % gid)
 
+func _check_factions(cities: Dictionary, weights: Dictionary, errors: Array[String]) -> void:
+	var names: Dictionary = weights.get("factions", {})
+	for city in cities.values():
+		if not names.has(city.faction):
+			errors.append("город %s: фракция %s без имени в factions" % [city.id, city.faction])
+
 func _check_balance(weights: Dictionary, errors: Array[String]) -> void:
 	var balance: Dictionary = weights.get("balance", {})
 	for key in ["start_money", "inventory_capacity", "target_money", "max_weight", "trade_spread", "price_min"]:
@@ -174,5 +194,3 @@ func _check_balance(weights: Dictionary, errors: Array[String]) -> void:
 	for key in ["layers", "min_nodes", "max_nodes", "max_edges"]:
 		if not map_cfg.has(key):
 			errors.append("map: отсутствует ключ %s" % key)
-	if (weights.get("node_type_weights", {}) as Dictionary).is_empty():
-		errors.append("node_type_weights пуст")

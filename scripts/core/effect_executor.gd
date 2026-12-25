@@ -1,9 +1,10 @@
 extends Node
 
 const GameState := preload("res://scripts/core/game_state.gd")
+const GoodDef := preload("res://scripts/data/good_def.gd")
 
 func execute(effects: Array[Dictionary], state: GameState) -> Dictionary:
-	var result := {"applied": [], "lore_unlocked": [], "result_texts": []}
+	var result := {"applied": [], "lore_unlocked": [], "result_texts": [], "refusals": []}
 	if state == null:
 		return result
 	for effect in effects:
@@ -22,7 +23,14 @@ func _apply(effect: Dictionary, state: GameState, result: Dictionary) -> void:
 			state.set_money(state.money + int(effect.get("delta", 0)))
 			result["applied"].append("money")
 		"inventory_add":
-			state.inventory_add(str(effect.get("goodId", "")), int(effect.get("qty", 1)))
+			var add_id := str(effect.get("goodId", ""))
+			var add_qty := int(effect.get("qty", 1))
+			if _can_add(state, add_id, add_qty):
+				state.inventory_add(add_id, add_qty)
+			elif state.inventory_count(add_id) <= 0 and state.inventory_free_slots() <= 0:
+				result["refusals"].append("MSG_NO_SLOTS")
+			else:
+				result["refusals"].append("MSG_TRADE_WEIGHT")
 			result["applied"].append("inventory_add")
 		"inventory_remove":
 			state.inventory_remove(str(effect.get("goodId", "")), int(effect.get("qty", 1)))
@@ -48,6 +56,9 @@ func _apply(effect: Dictionary, state: GameState, result: Dictionary) -> void:
 			EconomySystem.add_price_mod(state, str(effect.get("cityId", "")), str(effect.get("goodId", "")),
 				float(effect.get("value", 1.0)), int(effect.get("duration", 2)))
 			result["applied"].append("price_mod")
+		"guard_search":
+			_guard_search(effect, state, result)
+			result["applied"].append("guard_search")
 		"random":
 			var branch := _pick_branch(effect.get("branches", []), state)
 			if not branch.is_empty():
@@ -129,3 +140,33 @@ func _is_risky(branch: Variant) -> bool:
 		if t == "money" and int((e as Dictionary).get("delta", 0)) < 0:
 			return true
 	return false
+
+func _can_add(state: GameState, good_id: String, qty: int) -> bool:
+	var good: GoodDef = DataLoader.goods.get(good_id)
+	if good == null or qty <= 0:
+		return false
+	if state.inventory_count(good_id) <= 0 and state.inventory_free_slots() <= 0:
+		return false
+	var max_weight := int(DataLoader.map_weights.get("balance", {}).get("max_weight", 0))
+	if max_weight > 0 and state.inventory_total_weight() + good.weight * qty > max_weight:
+		return false
+	return true
+
+func _has_illegal(state: GameState) -> bool:
+	for slot in state.inventory:
+		if int(slot.get("qty", 0)) <= 0:
+			continue
+		var good: GoodDef = DataLoader.goods.get(str(slot.get("goodId", "")))
+		if good != null and good.illegal:
+			return true
+	return false
+
+func _guard_search(effect: Dictionary, state: GameState, result: Dictionary) -> void:
+	if _has_illegal(state):
+		var fine := maxi(1, roundi(float(effect.get("baseFine", 25)) * StatusSystem.modifier(state, "guard_fine")))
+		state.set_money(state.money - fine)
+		StatusSystem.add(state, str(effect.get("fineStatusId", "smuggler_mark")), int(effect.get("fineDuration", 3)))
+		result["result_texts"].append(str(effect.get("fineText", "")).replace("{fine}", str(fine)))
+	else:
+		StatusSystem.add(state, str(effect.get("cleanStatusId", "patrol")), int(effect.get("cleanDuration", 1)))
+		result["result_texts"].append(str(effect.get("cleanText", "")))

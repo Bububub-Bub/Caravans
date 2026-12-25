@@ -8,6 +8,7 @@ const PoiDef := preload("res://scripts/data/poi_def.gd")
 const StatusDef := preload("res://scripts/data/status_def.gd")
 const LoreDef := preload("res://scripts/data/lore_def.gd")
 const ChoiceDef := preload("res://scripts/data/choice_def.gd")
+const EffectExecutorScript := preload("res://scripts/core/effect_executor.gd")
 const TradeSession := preload("res://scripts/core/trade_session.gd")
 const REQUIRED_SCHEMA := 2
 
@@ -26,6 +27,9 @@ func _ready() -> void:
 	_suite_trade()
 	_suite_status()
 	_suite_effects()
+	_suite_guard()
+	_suite_price_mod()
+	_suite_effect_limits()
 	_suite_lore()
 	_suite_map()
 	_suite_save()
@@ -255,11 +259,6 @@ func _suite_map() -> void:
 			bad += 1
 	_check(bad == 0, "100 seed'ов проходят валидацию")
 
-	var sizes: Array = []
-	for layer in a.layers:
-		sizes.append((layer as Array).size())
-	print("DEBUG размеры слоёв: %s" % str(sizes))
-
 	_check(not a.get_start_nodes().is_empty(), "есть стартовые узлы")
 	_check(not a.get_available_nodes("").is_empty(), "стартовые узлы доступны")
 	if not a.get_start_nodes().is_empty():
@@ -294,10 +293,9 @@ func _suite_save() -> void:
 	for layer in loaded["graph"].layers:
 		loaded_layers_sum += layer.size()
 
-	print("SAVE/LOAD: orig nodes=%d layers_sum=%d | loaded nodes=%d layers_sum=%d"
-		% [orig_size, orig_layers_sum, loaded_size, loaded_layers_sum])
-
 	if orig_size != loaded_size or orig_layers_sum != orig_size:
+		print("SAVE/LOAD: orig nodes=%d layers_sum=%d | loaded nodes=%d layers_sum=%d"
+		% [orig_size, orig_layers_sum, loaded_size, loaded_layers_sum])
 		var orig_ids: Array = graph.nodes_by_id.keys()
 		var loaded_ids: Array = loaded["graph"].nodes_by_id.keys()
 		for nid in orig_ids:
@@ -449,6 +447,23 @@ func _suite_schema() -> void:
 	_check(not DataValidator.validate_all(bad_type).is_empty(), "пустые поля ловятся")
 	DataLoader.goods.erase("broken")
 
+	var bad_mod := _bundle()
+	var mod_poi = PoiDef.new()
+	mod_poi.id = "mod_poi"
+	mod_poi.subtype = "ruins"
+	mod_poi.title = "T"
+	mod_poi.text = "t"
+	mod_poi.lore_fragment_id = "lore_bandits_1"
+	var mod_choice = ChoiceDef.new()
+	mod_choice.id = "c"
+	mod_choice.label = "L"
+	mod_choice.condition = "true"
+	mod_choice.effects.append({"type": "price_mod", "goodId": "grain", "value": 0.5, "duration": 2})
+	mod_poi.choices.append(mod_choice)
+	bad_mod["pois"]["mod_poi"] = mod_poi
+	_check(not DataValidator.validate_all(bad_mod).is_empty(), "price_mod без cityId ловится")
+	DataLoader.pois.erase("mod_poi")
+
 	var bad_step := _bundle()
 	var step_poi = PoiDef.new()
 	step_poi.id = "step_poi"
@@ -509,3 +524,88 @@ func _suite_save_v2() -> void:
 		_check(migrated["state"].rng_counter == 0, "счётчик RNG инициализирован")
 
 	SaveSystem.clear()
+
+func _suite_guard() -> void:
+	var search := {
+		"type": "guard_search", "baseFine": 25,
+		"fineStatusId": "smuggler_mark", "fineDuration": 3,
+		"cleanStatusId": "patrol", "cleanDuration": 1,
+		"fineText": "Штраф {fine}", "cleanText": "Чисто",
+	}
+
+	var clean := GameState.new()
+	clean.money = 100
+	clean.inventory_add("grain", 1)
+	var clean_result := EffectExecutor.execute([search], clean)
+	_check(clean.money == 100, "пустой груз: штрафа нет")
+	_check(StatusSystem.has(clean, "patrol"), "пустой груз: patrol")
+	_check(not StatusSystem.has(clean, "smuggler_mark"), "пустой груз: без отметки")
+	_check(clean_result["result_texts"].has("Чисто"), "пустой груз: текст досмотра")
+
+	var dirty := GameState.new()
+	dirty.money = 100
+	dirty.inventory_add("contraband", 1)
+	var dirty_result := EffectExecutor.execute([search], dirty)
+	_check(dirty.money == 75, "контрабанда: базовый штраф 25")
+	_check(StatusSystem.has(dirty, "smuggler_mark"), "контрабанда: отметка выдана")
+	_check(str(dirty_result["result_texts"][0]).contains("25"), "контрабанда: сумма в тексте")
+
+	var guarded := GameState.new()
+	guarded.money = 100
+	guarded.inventory_add("contraband", 1)
+	StatusSystem.add(guarded, "patrol", 2)
+	EffectExecutor.execute([search], guarded)
+	_check(guarded.money == 100 - maxi(1, roundi(25.0 * 0.5)), "patrol делит штраф вдвое")
+
+	var marked := GameState.new()
+	marked.money = 100
+	marked.inventory_add("contraband", 1)
+	StatusSystem.add(marked, "smuggler_mark", 2)
+	EffectExecutor.execute([search], marked)
+	_check(marked.money == 100 - maxi(1, roundi(25.0 * 1.5)), "smuggler_mark умножает штраф")
+
+	var both := GameState.new()
+	both.money = 100
+	both.inventory_add("contraband", 1)
+	StatusSystem.add(both, "patrol", 2)
+	StatusSystem.add(both, "smuggler_mark", 2)
+	EffectExecutor.execute([search], both)
+	_check(both.money == 100 - maxi(1, roundi(25.0 * 0.75)), "статусы перемножаются")
+
+	var broke := GameState.new()
+	broke.money = 5
+	broke.inventory_add("contraband", 1)
+	EffectExecutor.execute([search], broke)
+	_check(broke.money == -20, "штраф уводит в минус")
+
+func _suite_price_mod() -> void:
+	var state := GameState.new()
+	state.price_history["turnover:x"] = 12
+	EconomySystem.add_price_mod(state, "city_ironford", "grain", 0.5, 2)
+	_check(is_equal_approx(state.price_mod("city_ironford", "grain"), 0.5), "мод применён")
+	state.tick_price_mods()
+	_check(is_equal_approx(state.price_mod("city_ironford", "grain"), 0.5), "мод жив после первого тика")
+	state.tick_price_mods()
+	_check(is_equal_approx(state.price_mod("city_ironford", "grain"), 1.0), "мод снят после второго тика")
+	_check(not state.price_history.has("mod:0"), "запись мода удалена")
+	_check(int(state.price_history.get("turnover:x", 0)) == 12, "счётчик оборота не тронут")
+
+func _suite_effect_limits() -> void:
+	var tight := GameState.new()
+	tight.inventory_capacity = 1
+	tight.inventory_add("grain", 1)
+	var tight_result := EffectExecutor.execute([{"type": "inventory_add", "goodId": "salt", "qty": 1}], tight)
+	_check(tight.inventory_count("salt") == 0, "нет слота: товар не выдан")
+	_check(tight_result["refusals"].has("MSG_NO_SLOTS"), "нет слота: отказ виден")
+
+	var max_w := int(DataLoader.map_weights.get("balance", {}).get("max_weight", 30))
+	var heavy := GameState.new()
+	heavy.inventory_capacity = 99
+	heavy.inventory_add("iron", int(ceil(float(max_w) / 3.0)))
+	var heavy_result := EffectExecutor.execute([{"type": "inventory_add", "goodId": "iron", "qty": 1}], heavy)
+	_check(heavy_result["refusals"].has("MSG_TRADE_WEIGHT"), "перевес: отказ виден")
+
+	var free := GameState.new()
+	var free_result := EffectExecutor.execute([{"type": "inventory_add", "goodId": "grain", "qty": 2}], free)
+	_check(free.inventory_count("grain") == 2, "места хватает: товар выдан")
+	_check(free_result["refusals"].is_empty(), "места хватает: отказа нет")

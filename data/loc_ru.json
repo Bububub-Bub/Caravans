@@ -93,5 +93,7 @@
   "MSG_TRADE_SLOTS": "Не хватает слотов",
   "CITY_STOCK": "в наличии",
   "CITY_NO_STOCK": "нет в наличии",
-  "TRADE_NO_GOODS": "Инвентарь пуст",
+  "HUD_WEIGHT": "Вес",
+  "TRADE_WEIGHT": "Вес после сделки",
+  "TRADE_NO_GOODS": "Инвентарь пуст"
 }

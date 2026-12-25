@@ -70,6 +70,8 @@ func _on_choice(choice: ChoiceDef) -> void:
 		inner.add_child(UiKit.label("—", UiKit.MUTED, 18))
 	for t in texts:
 		inner.add_child(UiKit.label(str(t), UiKit.TEXT, 18))
+	for refusal in result["refusals"]:
+		inner.add_child(UiKit.label(tr(str(refusal)), UiKit.DEBUFF, 16))
 	_continue.disabled = false
 
 func _show_tutorial(text: String) -> void:

@@ -136,3 +136,19 @@ func apply_dict(d: Dictionary) -> void:
 	rng_counter = int(d.get("rngCounter", 0))
 	tutorial_seen_city = bool(d.get("tutorialSeenCity", false))
 	tutorial_seen_poi = bool(d.get("tutorialSeenPoi", false))
+
+func tick_price_mods() -> void:
+	for key in price_history.keys():
+		var entry: Variant = price_history[key]
+		if typeof(entry) != TYPE_ARRAY:
+			continue
+		var mods: Array = entry
+		for i in range(mods.size() - 1, -1, -1):
+			var mod: Variant = mods[i]
+			if typeof(mod) != TYPE_DICTIONARY:
+				continue
+			mod["remaining"] = int(mod.get("remaining", 0)) - 1
+			if int(mod["remaining"]) <= 0:
+				mods.remove_at(i)
+		if mods.is_empty():
+			price_history.erase(key)

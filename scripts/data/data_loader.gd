@@ -91,3 +91,7 @@ func _read_json(path: String) -> Variant:
 	if parsed == null:
 		push_error("DataLoader: битый JSON %s" % path)
 	return parsed
+
+func faction_name(faction_id: String) -> String:
+	var names: Dictionary = map_weights.get("factions", {})
+	return str(names.get(faction_id, faction_id))

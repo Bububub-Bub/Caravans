@@ -44,6 +44,7 @@ func move_to(node_id: String) -> void:
 
 	var result := NodeResolver.resolve(node, state)
 	StatusSystem.tick(state)
+	state.tick_price_mods()
 	SaveSystem.save(state, graph)
 
 	if state.money < 0 and not _has_any_goods():

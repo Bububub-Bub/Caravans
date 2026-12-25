@@ -12,6 +12,8 @@ var _give_list: VBoxContainer
 var _take_list: VBoxContainer
 var _balance: Label
 var _accept: Button
+var _weight: Label
+var _reason: Label
 
 func setup(params: Dictionary) -> void:
 	_city = DataLoader.cities.get(str(params.get("city_id", "")))
@@ -59,6 +61,14 @@ func setup(params: Dictionary) -> void:
 	_balance = UiKit.label("", UiKit.ACCENT, 20)
 	_balance.autowrap_mode = TextServer.AUTOWRAP_OFF
 	center.add_child(_balance)
+
+	_weight = UiKit.label("", UiKit.MUTED, 16)
+	_weight.autowrap_mode = TextServer.AUTOWRAP_OFF
+	center.add_child(_weight)
+
+	_reason = UiKit.label("", UiKit.DEBUFF, 16, true)
+	_reason.custom_minimum_size = Vector2(280, 0)
+	center.add_child(_reason)
 
 	var right := _column(row, tr("TRADE_THEM"))
 	_merchant_grid = _grid(right)
@@ -120,6 +130,12 @@ func _refresh() -> void:
 		else:
 			_balance.text = tr("TRADE_EVEN")
 	_balance.add_theme_color_override("font_color", UiKit.DEBUFF if reason == "MSG_TRADE_MONEY" else UiKit.ACCENT)
+	var max_weight := int(DataLoader.map_weights.get("balance", {}).get("max_weight", 0))
+	var after := _session.weight_after()
+	_weight.text = "%s: %d / %d" % [tr("TRADE_WEIGHT"), after, max_weight]
+	_weight.add_theme_color_override("font_color",
+		UiKit.DEBUFF if max_weight > 0 and after > max_weight else UiKit.MUTED)
+	_reason.text = "" if reason == "" else tr(reason)
 	_accept.disabled = reason != ""
 	_accept.tooltip_text = "" if reason == "" else tr(reason)
 

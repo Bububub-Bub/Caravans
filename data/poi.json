@@ -156,35 +156,14 @@
 					"condition": "true",
 					"effects": [
 						{
-							"branches": [
-								{
-									"effects": [
-										{
-											"duration": 1.0,
-											"statusId": "patrol",
-											"type": "status_add"
-										}
-									],
-									"resultText": "Досмотр прошёл спокойно.",
-									"weight": 70.0
-								},
-								{
-									"effects": [
-										{
-											"delta": -25.0,
-											"type": "money"
-										},
-										{
-											"duration": 3.0,
-											"statusId": "smuggler_mark",
-											"type": "status_add"
-										}
-									],
-									"resultText": "Нашли контрабанду. Штраф и отметка в бумагах.",
-									"weight": 30.0
-								}
-							],
-							"type": "random"
+							"type": "guard_search",
+							"baseFine": 25,
+							"fineStatusId": "smuggler_mark",
+							"fineDuration": 3,
+							"cleanStatusId": "patrol",
+							"cleanDuration": 1,
+							"fineText": "Досмотр нашёл контрабанду. Штраф {fine} монет и отметка в бумагах.",
+							"cleanText": "Досмотр прошёл спокойно."
 						}
 					],
 					"id": "show",

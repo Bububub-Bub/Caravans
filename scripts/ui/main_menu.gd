@@ -19,7 +19,7 @@ func setup(_params: Dictionary = {}) -> void:
 	box.add_child(journal)
 
 	var quit := UiKit.button(tr("MENU_QUIT"))
-	quit.pressed.connect(func() -> void: get_tree().quit())
+	quit.pressed.connect(_on_quit)
 	box.add_child(quit)
 
 func _on_new_game() -> void:
@@ -34,17 +34,20 @@ func _on_continue() -> void:
 		_show_corrupt_dialog()
 
 func _on_journal() -> void:
-	if Game.state == null:
-		Game.new_game(randi())
 	Router.push("JournalScreen")
+
+func _on_quit() -> void:
+	get_tree().quit()
 
 func _show_corrupt_dialog() -> void:
 	var dialog := AcceptDialog.new()
 	dialog.title = tr("SAVE_CORRUPT_TITLE")
 	dialog.dialog_text = tr("SAVE_CORRUPT_TEXT")
-	dialog.confirmed.connect(func() -> void:
-		SaveSystem.clear()
-		Game.new_game(randi())
-		Router.replace("WorldMap"))
+	dialog.confirmed.connect(_on_corrupt_confirmed)
 	add_child(dialog)
 	dialog.popup_centered()
+
+func _on_corrupt_confirmed() -> void:
+	SaveSystem.clear()
+	Game.new_game(randi())
+	Router.replace("WorldMap")

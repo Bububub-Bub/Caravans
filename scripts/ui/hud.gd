@@ -8,6 +8,7 @@ var _slots_label: Label
 var _status_bar: HBoxContainer
 var _inventory_panel: PopupPanel
 var _inventory_grid: GridContainer
+var _weight_label: Label
 
 func _ready() -> void:
 	var margin := MarginContainer.new()
@@ -37,6 +38,11 @@ func _ready() -> void:
 	_slots_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_slots_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_slots_label)
+
+	_weight_label = UiKit.label("", UiKit.MUTED, 16)
+	_weight_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_weight_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_weight_label)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -98,6 +104,11 @@ func _refresh_inventory() -> void:
 	if Game.state == null:
 		return
 	_slots_label.text = "%s: %d" % [tr("HUD_SLOTS_FREE"), Game.state.inventory_free_slots()]
+	var max_weight := int(DataLoader.map_weights.get("balance", {}).get("max_weight", 0))
+	var weight := Game.state.inventory_total_weight()
+	_weight_label.text = "%s: %d / %d" % [tr("HUD_WEIGHT"), weight, max_weight]
+	_weight_label.add_theme_color_override("font_color",
+		UiKit.DEBUFF if max_weight > 0 and weight > max_weight else UiKit.MUTED)
 	var slots := Game.state.inventory
 	for i in Game.state.inventory_capacity:
 		var panel := PanelContainer.new()
@@ -134,9 +145,13 @@ func _refresh_statuses(_status_id: String = "") -> void:
 		style.set_corner_radius_all(4)
 		panel.add_theme_stylebox_override("panel", style)
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
 		panel.add_child(row)
 		row.add_child(UiKit.status_icon(sid, 24))
-		var left := UiKit.label(str(entry.get("remaining", 0)), color, 16)
-		left.autowrap_mode = TextServer.AUTOWRAP_OFF
-		row.add_child(left)
+		var name_label := UiKit.label(def.name, color, 15)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(name_label)
+		var left_label := UiKit.label(str(entry.get("remaining", 0)), color, 15)
+		left_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(left_label)
 		_status_bar.add_child(panel)

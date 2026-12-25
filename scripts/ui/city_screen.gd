@@ -15,6 +15,7 @@ func setup(params: Dictionary) -> void:
 		return
 	box.add_child(UiKit.title(_city.name, 44))
 	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), _city.faction], UiKit.MUTED, 16))
+	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), DataLoader.faction_name(_city.faction)], UiKit.MUTED, 16))
 
 	_tabs = TabContainer.new()
 	_tabs.custom_minimum_size = Vector2(900, 520)
@@ -154,6 +155,7 @@ func _build_reputation() -> void:
 	box.add_child(UiKit.label(tr("CITY_REP_EFFECT"), UiKit.TEXT, 18))
 	box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_BUY"), clampf(1.0 - 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
 	box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_SELL"), clampf(1.0 + 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
+	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), DataLoader.faction_name(_city.faction)], UiKit.MUTED, 16))
 
 func _build_rest() -> void:
 	var box := VBoxContainer.new()

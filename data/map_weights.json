@@ -1,39 +1,22 @@
 {
-	"data": {
-		"balance": {
-			"inventory_capacity": 12.0,
-			"max_weight": 30.0,
-			"price_min": 1.0,
-			"rep_max": 2.0,
-			"rep_min": -2.0,
-			"rep_trade_threshold": 50.0,
-			"rest_cost": 15.0,
-			"rumor_cost": 5.0,
-			"start_money": 100.0,
-			"target_money": 300.0,
-			"trade_spread": 0.15
-		},
-		"map": {
-			"layers": 12.0,
-			"max_attempts": 60.0,
-			"max_edges": 3.0,
-			"max_nodes": 5.0,
-			"min_cities_per_path": 2.0,
-			"min_edges": 1.0,
-			"min_nodes": 3.0,
-			"min_poi_per_path": 4.0
-		},
-		"node_type_weights": {
-			"city": 30.0,
-			"poi": 70.0
-		},
-		"poi_subtype_weights": {
-			"bandit_camp": 22.0,
-			"guard_post": 22.0,
-			"ruins": 18.0,
-			"shrine": 18.0,
-			"tavern": 20.0
-		}
-	},
-	"schema_version": 2
+  "schema_version": 2,
+  "data": {
+    "node_type_weights": {"city": 30, "poi": 70},
+    "poi_subtype_weights": {"bandit_camp": 22, "guard_post": 22, "ruins": 18, "shrine": 18, "tavern": 20},
+    "factions": {
+      "guild_merchants": "Гильдия торговцев",
+      "guild_salters": "Соляная гильдия",
+      "free_caravans": "Вольные караваны"
+    },
+    "map": {
+      "layers": 12, "min_nodes": 3, "max_nodes": 5,
+      "min_edges": 1, "max_edges": 3, "max_attempts": 60,
+      "min_cities_per_path": 2, "min_poi_per_path": 4
+    },
+    "balance": {
+      "start_money": 100, "inventory_capacity": 12, "target_money": 300,
+      "rest_cost": 15, "rumor_cost": 5, "rep_trade_threshold": 50,
+      "rep_min": -2, "rep_max": 2, "price_min": 1, "max_weight": 30, "trade_spread": 0.15
+    }
+  }
 }
