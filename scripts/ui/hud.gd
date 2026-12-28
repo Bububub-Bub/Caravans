@@ -77,11 +77,17 @@ func _ready() -> void:
 	EventBus.inventory_changed.connect(_refresh_inventory)
 	EventBus.status_added.connect(_refresh_statuses)
 	EventBus.status_expired.connect(_refresh_statuses)
+	Router.screen_changed.connect(func(_screen_name: String) -> void: _refresh_all())
 	_refresh_all()
 
 func _refresh_all() -> void:
 	if Game.state == null:
 		_money_label.text = ""
+		_slots_label.text = ""
+		_weight_label.text = ""
+		_inventory_panel.hide()
+		for child in _status_bar.get_children():
+			child.queue_free()
 		return
 	_on_money_changed(Game.state.money)
 	_refresh_inventory()

@@ -563,6 +563,15 @@
 					"label_key": "POI_poi_tavern_01_CHOICE_eat",
 					"resultText": "Горячее снимает боль в плече.",
 					"resultText_key": "POI_poi_tavern_01_RESULT_eat"
+				},
+				{
+				  "id": "leave",
+				  "label": "Пройти дальше",
+				  "label_key": "POI_poi_tavern_01_CHOICE_leave",
+				  "condition": "true",
+				  "effects": [{ "type": "money", "delta": 0 }],
+				  "resultText": "Вы немного отдыхаете и снова отправляетесь в путь.",
+				  "resultText_key": "POI_poi_tavern_01_RESULT_leave"
 				}
 			],
 			"id": "poi_tavern_01",
@@ -612,6 +621,15 @@
 					"label_key": "POI_poi_tavern_02_CHOICE_sleep",
 					"resultText": "Вы спите спокойно и выходите на рассвете.",
 					"resultText_key": "POI_poi_tavern_02_RESULT_sleep"
+				},
+				{
+				  "id": "leave",
+				  "label": "Пройти дальше",
+				  "label_key": "POI_poi_tavern_02_CHOICE_leave",
+				  "condition": "true",
+				  "effects": [{ "type": "money", "delta": 0 }],
+				  "resultText": "Вы немного отдыхаете и снова отправляетесь в путь.",
+				  "resultText_key": "POI_poi_tavern_02_RESULT_leave"
 				}
 			],
 			"id": "poi_tavern_02",

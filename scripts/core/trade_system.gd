@@ -10,7 +10,32 @@ func open(state, city) -> RefCounted:
 		state.merchant_stock[city.id] = _generate_stock(state, city)
 	var session = TradeSession.new()
 	session.setup(state, city, state.merchant_stock[city.id])
+	var draft: Dictionary = state.trade_draft
+	if str(draft.get("cityId", "")) == city.id:
+		var saved_give: Dictionary = draft.get("give", {})
+		var saved_take: Dictionary = draft.get("take", {})
+		for gid in saved_give:
+			var count := mini(int(saved_give[gid]), state.inventory_count(gid))
+			if count > 0:
+				session.give[gid] = count
+		for gid in saved_take:
+			var count := mini(int(saved_take[gid]), session.stock_qty(gid))
+			if count > 0:
+				session.take[gid] = count
 	return session
+
+func remember(session) -> void:
+	if session == null or session.state == null:
+		return
+	if session.is_empty():
+		session.state.trade_draft = {}
+	else:
+		session.state.trade_draft = {
+			"cityId": session.city.id,
+			"give": session.give.duplicate(true),
+			"take": session.take.duplicate(true),
+		}
+	Game.autosave()
 
 ## Сток на приход в город: создаётся один раз, дальше только пополняется.
 func ensure_stock(state, city) -> void:

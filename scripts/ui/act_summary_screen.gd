@@ -20,6 +20,7 @@ func setup(summary: Dictionary) -> void:
 	box.add_child(UiKit.label("%s: %d / %d" % [tr("SUMMARY_LORE"), int(summary.get("lore", 0)), int(summary.get("lore_total", 0))]))
 	box.add_child(UiKit.label("%s: %d" % [tr("SUMMARY_VISITED"), int(summary.get("visited", 0))]))
 
+	box.add_child(UiKit.label("%s: %d" % [tr("SUMMARY_SEED"), int(summary.get("seed", 0))]))
 	var to_menu := UiKit.button(tr("MENU_BACK"))
 	to_menu.pressed.connect(_to_menu)
 	box.add_child(to_menu)

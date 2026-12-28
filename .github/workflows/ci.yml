@@ -5,37 +5,43 @@ on:
     branches: [Masta]
   pull_request:
 
+env:
+  GODOT_VERSION: 4.8-stable
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: .godot-bin
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
       - name: Godot
         run: |
-          curl -sSLo godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
-          unzip -q godot.zip && chmod +x Godot_v4.8-stable_linux.x86_64
-      - name: Validate loc_ru.json
-        run: |
-          python3 - <<'PY'
-          import json, sys
-          path = "data/loc_ru.json"
-          try:
-              with open(path, encoding="utf-8") as f:
-                  data = json.load(f)
-          except FileNotFoundError:
-              sys.exit(f"{path}: файл отсутствует")
-          except json.JSONDecodeError as e:
-              sys.exit(f"{path}: {e}")
-          if not isinstance(data, dict) or not data:
-              sys.exit(f"{path}: ожидается непустой JSON-объект")
-          bad = [k for k, v in data.items() if not isinstance(k, str) or not k or not isinstance(v, str) or not v.strip()]
-          if bad:
-              sys.exit(f"{path}: пустые ключи/значения: {bad[:10]}")
-          print(f"{path}: ok, {len(data)} ключей")
-          PY
-      - name: Импорт проекта
-        run: ./Godot_v4.8-stable_linux.x86_64 --headless --editor --quit --path .
-      - name: Валидация данных
-        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . tests/ValidateData.tscn
-      - name: Тесты
-        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . tests/TestRunner.tscn
+          mkdir -p .godot-bin
+          binary=".godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64"
+          if [ ! -x "$binary" ]; then
+            curl --fail -sSLo godot.zip \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+            unzip -oq godot.zip -d .godot-bin
+            chmod +x "$binary"
+          fi
+          echo "GODOT=$PWD/$binary" >> "$GITHUB_ENV"
+          "$binary" --version
+
+      - name: Validate localization
+        run: python3 tools/check_localization.py
+
+      - name: Import project
+        run: "$GODOT" --headless --editor --quit --path .
+
+      - name: Validate data
+        run: "$GODOT" --headless --path . tests/ValidateData.tscn
+
+      - name: Tests
+        run: "$GODOT" --headless --path . tests/TestRunner.tscn

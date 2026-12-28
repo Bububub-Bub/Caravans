@@ -37,7 +37,7 @@ func setup(_params: Dictionary = {}) -> void:
 	_detail = UiKit.label("", UiKit.TEXT, 18, true)
 	box.add_child(_detail)
 
-	var back := UiKit.button(tr("MENU_BACK"))
+	var back := UiKit.button(tr("JOURNAL_BACK"))
 	back.pressed.connect(func() -> void: Router.pop())
 	box.add_child(back)
 

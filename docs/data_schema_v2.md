@@ -1,171 +1,255 @@
 # Схема данных V2
 
-Общая обёртка коллекций:
+Документ описывает игровые данные и сохранения Caravans V3. Версия схемы данных (`schema_version`) и версия сохранения (`save_version`) независимы; сейчас обе равны 2.
 
-{ "schema_version": 2, "items": [ ... ] }
-map_weights.json использует data вместо items. loc_ru.json — плоский словарь
-ключ → строка, без обёртки.
+## Общие правила
 
-## Обязательные поля и типы
+Файлы `goods.json`, `cities.json`, `poi.json`, `statuses.json` и `lore.json` в каталоге `data/` имеют обёртку:
 
-- goods: id String, name String, basePrice Int ≥ 1, weight Int ≥ 0, category String, illegal Bool, tags[String]
-- cities: id, name, faction String; priceModifiers{goodId: Float}; buyDiscount, sellBonus Float; rumors[String]; loreFragmentIds[String]
-- poi: id, subtype, title, text String; loreFragmentId String; choices[] непустой; опционально steps[]
-- choice: id, label, condition String; effects[] непустой; resultText String
-- statuses: id, name, kind ∈ {buff, debuff}, duration Int ≥ 1, durationType String, modifiers[{target, op, value}], description
-- lore: id, title, category ∈ {history, factions, places, people}, text
+```json
+{
+  "schema_version": 2,
+  "items": []
+}
+```
 
-## Ссылочная целостность
+`map_weights.json` хранит конфигурацию в поле `data`. `loc_ru.json` — плоский словарь без обёртки.
 
-`priceModifiers` → goods; `loreFragmentIds`, `loreFragmentId` → lore;
-`statusId` → statuses; `goodId` → goods; `steps[].next_step_id` → steps того же POI.
+- Все файлы записываются в строгом JSON без комментариев и висячих запятых.
+- Идентификаторы состоят из латинских букв в нижнем регистре, цифр и подчёркиваний и уникальны внутри своей коллекции.
+- JSON может содержать целые числа в виде `10.0`. Загрузчик приводит цены, вес и длительности к целым значениям.
+- Текст для игрока берётся из `data/loc_ru.json` по ключу, указанному рядом с данными. Поля `name`, `title`, `text`, `label`, `resultText` и `description` служат резервным текстом.
+- Индекс `n` в ключах слухов и случайных веток начинается с 0.
 
-## steps[] (заготовка фазы 2)
+## goods.json
 
-Шаг: `step_id`, `text`, `next_step_id`, `options[{label, condition, effects[], next_step_id}]`.
-Логика исполнения появится в фазе 2, схема фиксируется сейчас.
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `id` | string | да | Идентификатор товара |
+| `name` | string | да | Резервное название |
+| `name_key` | string | да | `GOOD_<id>_NAME` |
+| `basePrice` | number | да | Базовая цена, целое число ≥ 1 |
+| `weight` | number | да | Вес единицы, целое число ≥ 0 |
+| `category` | string | да | `bulk`, `common`, `luxury` или `illegal` |
+| `illegal` | bool | нет | Товар считается контрабандой; по умолчанию `false` |
+| `tags` | string[] | нет | Метки товара; в V3 не влияют на механику |
 
-## Резерв
+Для каждого товара нужен хотя бы один город с ценовым множителем меньше 1.0 и хотя бы один город с множителем больше 1.2.
 
-`node_type_weights` — резерв. Генератор типов работает по слоям (§5.1 TZ V3),
-поле не влияет на карту и не проверяется валидатором.
+## cities.json
 
-## factions
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `id` | string | да | Идентификатор города |
+| `name` | string | да | Резервное название |
+| `name_key` | string | да | `CITY_<id>_NAME` |
+| `faction` | string | да | Фракция из `map_weights.data.factions` |
+| `priceModifiers` | object | да | Идентификатор товара → ценовой множитель; для неуказанного товара используется 1.0 |
+| `buyDiscount` | number | да | Множитель цены покупки игроком |
+| `sellBonus` | number | да | Множитель цены продажи игроком |
+| `rumors` | string[] | да | Резервные тексты слухов; в текущих городах по три |
+| `rumor_keys` | string[] | да | Ключи `RUMOR_<city>_<n>`; длина совпадает с `rumors` |
+| `loreFragmentIds` | string[] | да | Фрагменты лора, открываемые при входе в город |
 
-`factions` — обязательная карта `factionId → отображаемое имя`.
-Каждая фракция, использованная городом, должна иметь имя. Сырой id в UI запрещён.
+## poi.json
 
-## map_weights.factions
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `id` | string | да | Идентификатор точки интереса |
+| `subtype` | string | да | `bandit_camp`, `guard_post`, `ruins`, `shrine` или `tavern` |
+| `title` | string | да | Резервный заголовок |
+| `title_key` | string | да | `POI_<poi>_TITLE` |
+| `text` | string | да | Резервный текст |
+| `text_key` | string | да | `POI_<poi>_TEXT` |
+| `loreFragmentId` | string | да | Фрагмент лора, открываемый при входе |
+| `choices` | array | да | Непустой список вариантов |
+| `steps` | array | нет | Заготовка многошаговых событий |
 
-Обязательная карта `factionId → отображаемое имя`. Каждая фракция, использованная
-городом, обязана иметь имя. Сырой id фракции в UI запрещён (TZ V3 §7.6).
+### choices[]
 
-## map_weights.node_type_weights — резерв
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `id` | string | да | Идентификатор варианта, уникальный внутри точки интереса |
+| `label` | string | да | Резервная подпись |
+| `label_key` | string | да | `POI_<poi>_CHOICE_<choice>` |
+| `condition` | string | да | Выражение `ConditionParser`; пустая строка означает истину |
+| `effects` | array | да | Непустой список эффектов |
+| `resultText` | string | нет | Резервный текст результата |
+| `resultText_key` | string | если задан `resultText` | `POI_<poi>_RESULT_<choice>` |
 
-Поле остаётся в данных, но генератор типов работает по слоям (TZ V3 §5.1).
-Валидатор его не требует и не проверяет распределение.
+У каждой точки интереса должен быть хотя бы один безусловный вариант с `condition`, равным `"true"` или пустой строке. Вариант без изменения состояния можно описать эффектом `{"type": "money", "delta": 0}`.
 
-## Числовые поля
+### steps[]
 
-JSON может отдавать `10.0` вместо `10`. Загрузчик приводит к int там, где правило
-целое: цена, вес, длительность. Валидатор принимает оба вида.
+Шаг содержит `step_id`, `text`, `next_step_id` и `options[{label, condition, effects[], next_step_id}]`. Идентификаторы шагов уникальны внутри точки интереса, а `next_step_id` ссылается на шаг той же точки. В V3 шаги хранятся и проверяются, но не исполняются.
+
+## Эффекты
+
+Тип эффекта задаётся полем `type`.
+
+| Тип | Поля | Действие |
+|---|---|---|
+| `money` | `delta` | Изменяет количество монет |
+| `inventory_add` | `goodId`, `qty` | Выдаёт товар, если хватает слотов и допустимого веса; `qty` по умолчанию 1 |
+| `inventory_remove` | `goodId`, `qty` | Удаляет товар; `qty` по умолчанию 1 |
+| `inventory_loss_random` | `count` | Удаляет `count` случайных единиц товара; по умолчанию 1 |
+| `status_add` | `statusId`, `duration` | Накладывает статус; без положительной длительности берётся длительность статуса |
+| `status_remove` | `statusId` | Снимает статус |
+| `lore_unlock` | `loreFragmentId` | Открывает фрагмент лора |
+| `reputation` | `factionId`, `delta` | Изменяет репутацию фракции |
+| `price_mod` | `cityId`, `goodId`, `value`, `duration` | Добавляет временный множитель цены; `value` > 0, `duration` — целое число переходов > 0 |
+| `guard_search` | см. ниже | Проверяет инвентарь на контрабанду |
+| `random` | `branches[]` | Выбирает одну ветку по весу |
+| `choice` | `choices[]` | Выполняет первую ветку с истинным условием |
+
+`price_mod` требует существующие `cityId` и `goodId`. Модификатор уменьшается на единицу при каждом следующем переходе и удаляется при нуле.
+
+### Вложенные ветки
+
+- Ветка `random`: `weight` (неотрицательное число, по умолчанию 1), `effects`, `resultText`, `resultText_key`. Список веток непустой, сумма весов больше нуля. Ключ текста: `POI_<poi>_RANDOM_<choice>_<n>`.
+- Ветка `choice`: `condition`, `effects`, `resultText`, `resultText_key`. Ключ текста должен существовать в словаре локализации.
+- Вложенные эффекты проверяются рекурсивно. Их тексты, открытый лор и отказы передаются в общий результат.
+
+### guard_search
+
+| Поле | Описание |
+|---|---|
+| `baseFine` | Обязательный базовый штраф, не меньше 1 |
+| `fineStatusId`, `fineDuration` | Статус при обнаружении контрабанды; по умолчанию `smuggler_mark` на 3 перехода |
+| `cleanStatusId`, `cleanDuration` | Статус при чистом досмотре; по умолчанию `patrol` на 1 переход |
+| `fineText`, `fineText_key` | Резервный текст и ключ `POI_<poi>_GUARD_FINE`; `{fine}` заменяется суммой штрафа |
+| `cleanText`, `cleanText_key` | Резервный текст и ключ `POI_<poi>_GUARD_CLEAN` |
+
+Штраф начисляется, если в инвентаре есть хотя бы одна единица товара с `illegal = true`. Сумма равна округлённому произведению `baseFine` на модификатор `guard_fine`, но не меньше 1. На посту `poi_guard_01` базовый штраф составляет 25 монет.
+
+## statuses.json
+
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `id` | string | да | Идентификатор статуса |
+| `name` | string | да | Резервное название |
+| `name_key` | string | да | `STATUS_<id>_NAME` |
+| `description` | string | да | Резервное описание |
+| `description_key` | string | да | `STATUS_<id>_DESC` |
+| `kind` | string | да | `buff` или `debuff` |
+| `duration` | number | да | Длительность в переходах, ≥ 1 |
+| `durationType` | string | да | `moves` |
+| `modifiers` | array | да | Объекты `{target, op, value}` |
+
+Множители с `op = "mul"` применяются к `buy_price`, `sell_price`, `poi_risk` и `guard_fine`. Модификатор `block_good:<goodId>` запрещает покупку и продажу указанного товара.
+
+## lore.json
+
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `id` | string | да | Идентификатор фрагмента |
+| `title` | string | да | Резервный заголовок |
+| `title_key` | string | да | `LORE_<id>_TITLE` |
+| `text` | string | да | Резервный текст |
+| `text_key` | string | да | `LORE_<id>_TEXT` |
+| `category` | string | да | `history`, `factions`, `places` или `people` |
+
+## map_weights.json
+
+| Поле внутри `data` | Описание |
+|---|---|
+| `node_type_weights` | Резервное поле; генератор распределяет города и точки интереса по слоям |
+| `poi_subtype_weights` | Веса подтипов точек интереса |
+| `factions` | Идентификатор фракции → резервное название; игрок видит перевод `FACTION_<id>` |
+| `map` | Параметры генерации карты |
+| `balance` | Параметры экономики |
+
+Параметры `map`:
+
+| Поле | Значение в V3 | Описание |
+|---|---:|---|
+| `layers` | 12 | Число слоёв |
+| `min_nodes`, `max_nodes` | 3, 5 | Число узлов в промежуточном слое |
+| `min_edges`, `max_edges` | 1, 3 | Параметры построения переходов между слоями |
+| `max_attempts` | 60 | Максимальное число попыток генерации |
+| `min_cities_per_path` | 2 | Минимум городов на пути |
+| `min_poi_per_path` | 4 | Минимум точек интереса на пути |
+
+Параметры `balance`:
+
+| Поле | Значение в V3 | Описание |
+|---|---:|---|
+| `start_money` | 100 | Начальные монеты |
+| `inventory_capacity` | 12 | Число слотов инвентаря |
+| `max_weight` | 30 | Максимальный вес; значение ≤ 0 отключает ограничение |
+| `target_money` | 300 | Монеты для победы |
+| `rest_cost` | 15 | Стоимость отдыха |
+| `rumor_cost` | 5 | Стоимость слуха |
+| `rep_trade_threshold` | 50 | Торговый оборот для повышения репутации на 1 |
+| `rep_min`, `rep_max` | -2, 2 | Границы репутации |
+| `price_min` | 1 | Минимальная цена продажи; покупка стоит минимум на 1 больше |
+| `trade_spread` | 0.15 | Торговая наценка и скидка |
+
+Валидатор требует в `map` поля `layers`, `min_nodes`, `max_nodes`, `max_edges`, а в `balance` — `start_money`, `inventory_capacity`, `target_money`, `max_weight`, `trade_spread`, `price_min`.
 
 ## loc_ru.json
 
-Строгий JSON без висячих запятых. Словарь `ключ → строка`, ключи латиницей в верхнем
-регистре, для категорий — префикс (`CAT_`, `NODE_`, `MSG_`, `TRADE_`).
+Плоский словарь: ключ → непустая строка. Ключи записываются заглавными латинскими буквами с цифрами и подчёркиваниями. Повторяющиеся ключи запрещены.
 
-TZ V3 §16 требует ключи и для контента. Порядок работ: сначала UI, товары, статусы,
-города, фракции; лор и тексты POI — вторым заходом в той же фазе.
+Для интерфейса используются существующие группы ключей, например `MENU_`, `HUD_`, `CITY_`, `POI_`, `CAT_`, `MSG_` и `TRADE_`. Чтобы добавить текст, создайте ключ в `data/loc_ru.json` и используйте его через `tr()` в интерфейсе или через поле `*_key` в данных.
 
-Общие правила
-Все id — латиница, нижнее подчёркивание, уникальны внутри файла.
-Числа могут приходить как 10.0; загрузчик приводит их к int там, где правило целое.
-У каждого видимого игроку текста есть ключ локализации рядом с данными.
-Сырое поле (name, title, text, label, resultText, description)
-остаётся резервом и не считается достаточным для приёмки.
-Валидатор требует ключ и проверяет, что он есть в loc_ru.json.
-goods.json
-Поле	Тип	Обязательно	Смысл
-id	string	да	идентификатор товара
-name	string	да	резервное имя
-name_key	string	да	ключ имени, по умолчанию GOOD_<id>_NAME
-basePrice	number	да	базовая цена, ≥ 1
-weight	number	да	вес единицы, ≥ 0
-category	string	да	bulk, common, luxury, illegal
-illegal	bool	нет	товар считается контрабандой
-tags	string[]	нет	декоративные теги V3
-Валидатор дополнительно требует арбитражную вилку: хотя бы один город с
-множителем < 1.0 и хотя бы один с > 1.2.
+## Валидация
 
-cities.json
-Поле	Тип	Обязательно	Смысл
-id	string	да	идентификатор города
-name	string	да	резервное имя
-name_key	string	да	ключ имени, по умолчанию CITY_<id>_NAME
-faction	string	да	id фракции, обязан быть в map_weights.factions
-priceModifiers	object	да	goodId → множитель
-buyDiscount	number	да	множитель цены покупки
-sellBonus	number	да	множитель цены продажи
-rumors	string[]	да	три слуха, резервный текст
-rumor_keys	string[]	да	ключи слухов, по умолчанию RUMOR_<id>_<n>
-loreFragmentIds	string[]	да	два фрагмента, открываются при входе
-poi.json
-Поле	Тип	Обязательно	Смысл
-id	string	да	идентификатор POI
-subtype	string	да	bandit_camp, guard_post, ruins, shrine, tavern
-title	string	да	резервный заголовок
-title_key	string	да	ключ заголовка, по умолчанию POI_<id>_TITLE
-text	string	да	резервный текст
-text_key	string	да	ключ текста, по умолчанию POI_<id>_TEXT
-loreFragmentId	string	да	фрагмент, открывается при входе
-choices	array	да	минимум один выбор
-steps	array	нет	заготовка, не исполняется
-choices[]
-Поле	Тип	Обязательно	Смысл
-id	string	да	идентификатор выбора
-label	string	да	резервная подпись
-label_key	string	да	ключ подписи, по умолчанию POI_<poi>_CHOICE_<id>
-condition	string	да	выражение ConditionParser, пустое = истина
-effects	array	да	минимум один эффект
-resultText	string	нет	резервный текст результата
-resultText_key	string	нет	ключ результата, по умолчанию POI_<poi>_RESULT_<id>
-Эффекты
-money{delta}, inventory_add{goodId,qty}, inventory_remove{goodId,qty},
-inventory_loss_random{count}, status_add{statusId,duration},
-status_remove{statusId}, lore_unlock{loreFragmentId},
-reputation{factionId,delta}, price_mod{cityId,goodId,value,duration},
-random{branches[{weight,effects,resultText,resultText_key}]},
-choice{choices[{condition,effects,resultText,resultText_key}]},
-guard_search{baseFine,fineStatusId,fineDuration,cleanStatusId,cleanDuration,fineText_key,cleanText_key}.
+`DataValidator.validate_all()` проверяет версию схемы, основные поля, ссылки, условия, арбитражную вилку, фракции и конфигурацию. Затем он вызывает `scripts/data/content_validator.gd`, который проверяет:
 
-price_mod без cityId запрещён. guard_search требует baseFine ≥ 1,
-{fine} в тексте штрафа подставляется исполнением.
+- словарь локализации и соответствие ключей контента установленной схеме;
+- дубликаты идентификаторов в исходных массивах;
+- уникальность вариантов и наличие безусловного варианта в каждой точке интереса;
+- тип `illegal`;
+- параметры и ссылки всех эффектов, включая вложенные.
 
-statuses.json
-Поле	Тип	Обязательно	Смысл
-id	string	да	идентификатор статуса
-name	string	да	резервное имя
-name_key	string	да	ключ имени, по умолчанию STATUS_<id>_NAME
-description	string	да	резервное описание
-description_key	string	да	ключ описания, по умолчанию STATUS_<id>_DESC
-kind	string	да	buff или debuff
-duration	number	да	ходы, ≥ 1
-durationType	string	да	moves
-modifiers	array	да	{target, op, value}
-lore.json
-Поле	Тип	Обязательно	Смысл
-id	string	да	идентификатор фрагмента
-title	string	да	резервный заголовок
-title_key	string	да	ключ, по умолчанию LORE_<id>_TITLE
-text	string	да	резервный текст
-text_key	string	да	ключ, по умолчанию LORE_<id>_TEXT
-category	string	да	history, factions, places, people
-map_weights.json
-data.node_type_weights — резерв, генератор не читает.
-data.poi_subtype_weights — веса подтипов POI.
-data.factions — factionId → резервное имя; имя для игрока берётся из FACTION_<id>.
-data.map — параметры генератора.
-data.balance — числа баланса, перечислены в §4 TZ V3.
+## Сохранения
 
-loc_ru.json
-Плоский словарь. Ключи — только из схемы выше и ключи UI из существующего файла.
-Пустых значений быть не может. Файл обязан быть строгим JSON.
+`SaveSystem` записывает `user://save.json` со следующими полями верхнего уровня:
 
-**docs/api/autoload.md** — раздел `DataLoader` приводится к фактическому API:
+| Поле | Описание |
+|---|---|
+| `save_version` | Версия сохранения, сейчас 2 |
+| `created_at` | Время записи |
+| `state` | Состояние забега из `GameState.to_dict()` |
+| `map` | Карта: `seed` и массив `nodes` |
 
-```markdown
-## DataLoader
+Узел карты содержит `id`, `layer`, `index`, `type` (`city` или `poi`), `subtype`, `ref`, `next` и `visited`.
 
-Загружает `data/*.json` при старте, держит справочники и словарь локализации.
+### Поля state
 
-| Метод | Возврат | Смысл |
-|---|---|---|
-| `loc(key, fallback := "")` | String | строка из `loc_table` через `tr()`; при отсутствии ключа — `fallback`, иначе сам ключ |
-| `faction_name(faction_id)` | String | имя фракции через `FACTION_<id>`, резерв — `map_weights.factions` |
+| Поле | Описание |
+|---|---|
+| `seed`, `act` | Seed забега и номер акта |
+| `money`, `startMoney` | Текущие и начальные монеты |
+| `inventory`, `inventoryCapacity` | Слоты `{goodId, qty}` и вместимость |
+| `reputation` | Фракция → репутация |
+| `statuses` | Активные статусы `{statusId, remaining}` |
+| `loreDiscovered` | Открытые фрагменты лора |
+| `currentNodeId`, `visitedNodes` | Текущий узел и посещённые узлы |
+| `priceHistory` | Временные модификаторы `mod:<n>` и остатки оборота `turnover:<faction>` |
+| `rngCounter` | Счётчик генератора случайных чисел |
+| `tutorialSeenCity`, `tutorialSeenPoi` | Показанные подсказки обучения |
+| `rumorsBought` | Купленные слухи в виде `<city>:<n>` |
+| `merchantStock` | Город → товар → остаток на складе |
+| `nodeActive` | Игрок находится внутри текущего узла |
+| `poiDone` | Выбор в текущей точке интереса уже сделан |
+| `poiTexts`, `poiRefusals` | Тексты результата выбора и ключи сообщений об отказе |
+| `rested` | Отдых в текущем посещении города использован |
+| `tradeDraft` | Пустой объект или корзина `{cityId, give, take}`, где `give` и `take` сопоставляют товары с количеством |
 
-Поля: `goods`, `cities`, `pois`, `statuses`, `lore`, `map_weights`, `loc_table`, `schemas`.
+### Запись и восстановление
 
-Правило: UI не читает `name`/`title`/`text` напрямую, только через `loc()`.
-`loc_table` заполняется из `res://data/loc_ru.json` и передаётся валидатору.
+1. Новое сохранение записывается в `user://save.json.tmp` и проверяется.
+2. Корректный основной файл переносится в `user://save.json.bak`. Повреждённый основной файл удаляется, а существующая резервная копия сохраняется.
+3. Временный файл переименовывается в `user://save.json`. Если переименование не удалось, предыдущий основной файл восстанавливается из резервной копии.
 
+При загрузке файлы проверяются по порядку: основной, резервный, временный. Проверяются версия, типы полей, ссылки на данные, структура карты и содержимое инвентаря, складов и корзины.
+
+Если ни один файл не подходит, главное меню показывает диалог и удаляет повреждённые сохранения. Если встречено сохранение более новой версии, загрузка прекращается, а файлы остаются на диске.
+
+### Совместимость
+
+- Сохранение V1, в том числе со старым полем `version`, переносится в V2. Недостающие `merchantStock`, флаги обучения, `rumorsBought`, `priceHistory` и `rngCounter` заполняются значениями по умолчанию.
+- Если в старом сохранении нет `nodeActive`, узел считается открытым, когда `currentNodeId` не пуст. Остальные новые поля получают пустые или ложные значения.
+- Новые поля записываются на диск при следующем автосохранении.

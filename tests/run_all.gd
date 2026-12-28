@@ -33,6 +33,7 @@ func _ready() -> void:
 	_suite_lore()
 	_suite_map()
 	_suite_save()
+	preload("res://tests/regression_tests.gd").new().run(self)
 	print("\nПроверок: %d, провалов: %d" % [_checks, _failures])
 	get_tree().quit(0 if _failures == 0 else 1)
 
@@ -132,6 +133,7 @@ func _suite_economy() -> void:
 
 	var good = DataLoader.goods["grain"]
 	_check(not EconomySystem.can_buy("relic", 5, city, state), "не хватает монет")
+	state.merchant_stock[city.id] = {"grain": 8}
 	_check(EconomySystem.can_buy("grain", 1, city, state), "покупка возможна")
 	_check(EconomySystem.apply_buy("grain", 3, city, state), "apply_buy")
 	_check(state.money < 100 and state.inventory_count("grain") == 3, "покупка применена")

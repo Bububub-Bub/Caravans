@@ -132,10 +132,10 @@ func _repair(graph: MapGraph, config: Dictionary) -> void:
 				var parents := graph.get_parents(node.id)
 				if parents.is_empty():
 					continue
-				var all_city := true
+				var all_city := false
 				for p in parents:
-					if p.node_type != "city":
-						all_city = false
+					if p.node_type == "city":
+						all_city = true
 						break
 				if all_city:
 					node.node_type = "poi"

@@ -27,11 +27,13 @@ func _apply(effect: Dictionary, state: GameState, result: Dictionary) -> void:
 			var add_qty := int(effect.get("qty", 1))
 			if _can_add(state, add_id, add_qty):
 				state.inventory_add(add_id, add_qty)
+				result["applied"].append("inventory_add")
+			elif not DataLoader.goods.has(add_id) or add_qty <= 0:
+				result["refusals"].append("MSG_NO_GOOD")
 			elif state.inventory_count(add_id) <= 0 and state.inventory_free_slots() <= 0:
 				result["refusals"].append("MSG_NO_SLOTS")
 			else:
 				result["refusals"].append("MSG_TRADE_WEIGHT")
-			result["applied"].append("inventory_add")
 		"inventory_remove":
 			state.inventory_remove(str(effect.get("goodId", "")), int(effect.get("qty", 1)))
 			result["applied"].append("inventory_remove")
@@ -62,23 +64,14 @@ func _apply(effect: Dictionary, state: GameState, result: Dictionary) -> void:
 		"random":
 			var branch := _pick_branch(effect.get("branches", []), state)
 			if not branch.is_empty():
-				var nested := execute(_as_effect_array(branch.get("effects", [])), state)
-				result["applied"].append_array(nested["applied"])
-				result["lore_unlocked"].append_array(nested["lore_unlocked"])
-				var text: String = DataLoader.loc(str(branch.get("resultText_key", "")), str(branch.get("resultText", "")))
-				if text != "":
-					result["result_texts"].append(text)
+				_execute_branch(branch, state, result)
 			result["applied"].append("random")
 		"choice":
 			for choice in effect.get("choices", []):
 				if typeof(choice) != TYPE_DICTIONARY:
 					continue
 				if ConditionParser.evaluate(str(choice.get("condition", "true")), state):
-					var nested2 := execute(_as_effect_array(choice.get("effects", [])), state)
-					result["applied"].append_array(nested2["applied"])
-					var t: String = DataLoader.loc(str(choice.get("resultText_key", "")), str(choice.get("resultText", "")))
-					if t != "":
-						result["result_texts"].append(t)
+					_execute_branch(choice, state, result)
 					break
 			result["applied"].append("choice")
 
@@ -171,3 +164,11 @@ func _guard_search(effect: Dictionary, state: GameState, result: Dictionary) -> 
 	else:
 		StatusSystem.add(state, str(effect.get("cleanStatusId", "patrol")), int(effect.get("cleanDuration", 1)))
 		result["result_texts"].append(DataLoader.loc(str(effect.get("cleanText_key", "")), str(effect.get("cleanText", ""))))
+
+func _execute_branch(branch: Dictionary, state: GameState, result: Dictionary) -> void:
+	var nested := execute(_as_effect_array(branch.get("effects", [])), state)
+	for key in ["applied", "lore_unlocked", "result_texts", "refusals"]:
+		result[key].append_array(nested[key])
+	var text: String = DataLoader.loc(str(branch.get("resultText_key", "")), str(branch.get("resultText", "")))
+	if text != "":
+		result["result_texts"].append(text)

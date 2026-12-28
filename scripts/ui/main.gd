@@ -72,5 +72,18 @@ func _on_lore_unlocked(_lore_id: String) -> void:
 	UiKit.toast(self, tr("TOAST_LORE"))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("open_journal") and Game.state != null:
-		Router.push("JournalScreen")
+	if Game.state == null:
+		return
+	var current := Router.current_name()
+	if current == "ActSummaryScreen" or current == "GameOverScreen":
+		return
+	if event.is_action_pressed("open_journal"):
+		if current == "JournalScreen":
+			Router.pop()
+		else:
+			Router.push("JournalScreen")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("back"):
+		if current == "JournalScreen" or current == "TradeScreen":
+			Router.pop()
+			get_viewport().set_input_as_handled()

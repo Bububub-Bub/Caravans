@@ -1,5 +1,7 @@
 extends Node
 
+const ContentValidator := preload("res://scripts/data/content_validator.gd")
+
 const REQUIRED_SCHEMA := 2
 
 const KNOWN_EFFECTS := [
@@ -82,6 +84,7 @@ func validate_all(data: Dictionary) -> Array[String]:
 	_check_arbitrage(goods, cities, errors)
 	_check_factions(cities, weights, errors)
 	_check_balance(weights, errors)
+	errors.append_array(ContentValidator.new().validate(data))
 	return errors
 
 func _validate_choice(poi, choice, goods: Dictionary, statuses: Dictionary, errors: Array[String]) -> void:

@@ -159,16 +159,9 @@ func _check_consecutive_cities(errors: Array[String]) -> void:
 	for node in all_nodes():
 		if node.node_type != "city":
 			continue
-		var parents := get_parents(node.id)
-		if parents.is_empty():
-			continue
-		var all_city := true
-		for p in parents:
-			if p.node_type != "city":
-				all_city = false
-				break
-		if all_city:
-			errors.append("два города подряд перед %s" % node.id)
+		for parent in get_parents(node.id):
+			if parent.node_type == "city":
+				errors.append("два города подряд: %s -> %s" % [parent.id, node.id])
 
 func min_on_paths(node_type: String) -> int:
 	var INF := 1 << 20

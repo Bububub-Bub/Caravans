@@ -31,7 +31,7 @@ func setup(params: Dictionary) -> void:
 	for choice in _poi.choices:
 		var button := UiKit.button(DataLoader.loc(choice.label_key, choice.label))
 		button.custom_minimum_size = Vector2(0, 44)
-		button.disabled = not ConditionParser.evaluate(choice.condition, Game.state)
+		button.disabled = Game.state.poi_done or not ConditionParser.evaluate(choice.condition, Game.state)
 		button.pressed.connect(_on_choice.bind(choice))
 		choices.add_child(button)
 		_choice_buttons.append(button)
@@ -46,19 +46,32 @@ func setup(params: Dictionary) -> void:
 	_continue.pressed.connect(_on_continue)
 	box.add_child(_continue)
 
-	if not Game.state.tutorial_seen_poi:
-		Game.state.tutorial_seen_poi = true
+	_render_result()
+
+	if Game.mark_tutorial("poi"):
 		_show_tutorial(tr("TUTORIAL_POI"))
 
 func _on_choice(choice: ChoiceDef) -> void:
-	for button in _choice_buttons:
-		button.disabled = true
+	if Game.choose_poi(choice):
+		_render_result()
 
-	var result := EffectExecutor.execute(choice.effects, Game.state)
-	var texts: Array = []
-	if choice.result_text != "":
-		texts.append(DataLoader.loc(choice.result_text_key, choice.result_text))
-	texts.append_array(result["result_texts"])
+func _render_result() -> void:
+	for child in _result_box.get_children():
+		_result_box.remove_child(child)
+		child.queue_free()
+
+	var available := false
+	for button in _choice_buttons:
+		if Game.state.poi_done:
+			button.disabled = true
+		if not button.disabled:
+			available = true
+
+	_continue.disabled = not Game.state.poi_done and available
+	if not Game.state.poi_done:
+		if not available:
+			_result_box.add_child(UiKit.label(tr("POI_NO_CHOICES"), UiKit.MUTED, 18, true))
+		return
 
 	var panel := PanelContainer.new()
 	_result_box.add_child(panel)
@@ -66,13 +79,12 @@ func _on_choice(choice: ChoiceDef) -> void:
 	inner.add_theme_constant_override("separation", 6)
 	panel.add_child(inner)
 	inner.add_child(UiKit.label(tr("POI_RESULT"), UiKit.ACCENT, 16))
-	if texts.is_empty():
+	if Game.state.poi_texts.is_empty():
 		inner.add_child(UiKit.label("—", UiKit.MUTED, 18))
-	for t in texts:
-		inner.add_child(UiKit.label(str(t), UiKit.TEXT, 18))
-	for refusal in result["refusals"]:
-		inner.add_child(UiKit.label(tr(str(refusal)), UiKit.DEBUFF, 16))
-	_continue.disabled = false
+	for t in Game.state.poi_texts:
+		inner.add_child(UiKit.label(str(t), UiKit.TEXT, 18, true))
+	for refusal in Game.state.poi_refusals:
+		inner.add_child(UiKit.label(tr(str(refusal)), UiKit.DEBUFF, 16, true))
 
 func _show_tutorial(text: String) -> void:
 	var dialog := AcceptDialog.new()
@@ -83,5 +95,7 @@ func _show_tutorial(text: String) -> void:
 	dialog.confirmed.connect(dialog.queue_free)
 
 func _on_continue() -> void:
+	if _continue.disabled:
+		return
 	Router.pop()
 	Game.leave_node()

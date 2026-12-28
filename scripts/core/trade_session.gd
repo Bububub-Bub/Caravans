@@ -99,10 +99,18 @@ func slots_after() -> int:
 			ids[gid] = true
 	return ids.size()
 
-## Возвращает ключ причины отказа или "" если сделка возможна.
 func check() -> String:
 	if is_empty():
 		return "MSG_TRADE_EMPTY"
+	for side in [give, take]:
+		for gid in side:
+			var qty: Variant = side[gid]
+			if not DataLoader.goods.has(gid):
+				return "MSG_NO_GOOD"
+			if (typeof(qty) != TYPE_INT and typeof(qty) != TYPE_FLOAT) or not is_finite(float(qty)):
+				return "MSG_NO_GOOD"
+			if float(qty) <= 0.0 or float(qty) != floor(float(qty)):
+				return "MSG_NO_GOOD"
 	if balance() > state.money:
 		return "MSG_TRADE_MONEY"
 	var max_weight := int(DataLoader.map_weights.get("balance", {}).get("max_weight", 0))
@@ -110,29 +118,34 @@ func check() -> String:
 		return "MSG_TRADE_WEIGHT"
 	if slots_after() > state.inventory_capacity:
 		return "MSG_TRADE_SLOTS"
-	for gid in give.keys():
-		if StatusSystem.blocks_good(state, gid):
-			return "MSG_BLOCKED"
-	for gid in take.keys():
-		if StatusSystem.blocks_good(state, gid):
-			return "MSG_BLOCKED"
+	for side in [give, take]:
+		for gid in side:
+			if StatusSystem.blocks_good(state, gid):
+				return "MSG_BLOCKED"
+	for gid in give:
+		if give_qty(gid) > state.inventory_count(gid):
+			return "MSG_NO_GOOD"
+	for gid in take:
+		if take_qty(gid) > stock_qty(gid):
+			return "MSG_TRADE_STOCK"
 	return ""
 
 func accept() -> bool:
 	if check() != "":
 		return false
-	var paid := 0
+	var paid := player_value()
+	var received := merchant_value()
+	var cost := received - paid
+
 	for gid in give.keys():
-		var qty := int(give[gid])
-		paid += EconomySystem.sell_price(DataLoader.goods[gid], city, state) * qty
-		state.inventory_remove(gid, qty)
-	var cost := balance()
+		state.inventory_remove(gid, give_qty(gid))
 	for gid in take.keys():
-		var qty := int(take[gid])
+		var qty := take_qty(gid)
 		state.inventory_add(gid, qty)
-		stock[gid] = maxi(0, stock_qty(gid) - qty)
+		stock[gid] = stock_qty(gid) - qty
+
 	state.set_money(state.money - cost)
-	EconomySystem.register_turnover(state, city, paid + merchant_value())
+	EconomySystem.register_turnover(state, city, paid + received)
 	EventBus.market_trade.emit("", 1, true)
 	give.clear()
 	take.clear()

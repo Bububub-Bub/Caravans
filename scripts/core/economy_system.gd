@@ -22,7 +22,7 @@ func buy_price(good: GoodDef, city: CityDef, state: GameState) -> int:
 	price *= city.buy_discount * (1.0 + _spread()) * rep_buy
 	price *= StatusSystem.modifier(state, "buy_price")
 	price *= state.price_mod(city.id, good.id)
-	return maxi(int(_balance().get("price_min", 1)), roundi(price))
+	return maxi(int(_balance().get("price_min", 1)) + 1, roundi(price))
 
 func sell_price(good: GoodDef, city: CityDef, state: GameState) -> int:
 	if good == null or city == null or state == null:
@@ -44,6 +44,9 @@ func can_buy(good_id: String, qty: int, city: CityDef, state: GameState) -> bool
 	var good: GoodDef = DataLoader.goods.get(good_id)
 	if good == null or StatusSystem.blocks_good(state, good_id):
 		return false
+	var stock: Dictionary = state.merchant_stock.get(city.id, {})
+	if int(stock.get(good_id, 0)) < qty:
+		return false
 	if state.inventory_count(good_id) <= 0 and state.inventory_free_slots() <= 0:
 		return false
 	if buy_price(good, city, state) * qty > state.money:
@@ -53,23 +56,25 @@ func can_buy(good_id: String, qty: int, city: CityDef, state: GameState) -> bool
 		return false
 	return true
 
+func apply_buy(good_id: String, qty: int, city: CityDef, state: GameState) -> bool:
+	if not can_buy(good_id, qty, city, state):
+		return false
+	var good: GoodDef = DataLoader.goods[good_id]
+	var total := buy_price(good, city, state) * qty
+	if not state.inventory_add(good_id, qty):
+		return false
+	state.merchant_stock[city.id][good_id] = int(state.merchant_stock[city.id][good_id]) - qty
+	state.set_money(state.money - total)
+	_register_turnover(state, city, total)
+	EventBus.market_trade.emit(good_id, qty, true)
+	return true
+
 func can_sell(good_id: String, qty: int, city: CityDef, state: GameState) -> bool:
 	if state == null or city == null or qty <= 0:
 		return false
 	if StatusSystem.blocks_good(state, good_id):
 		return false
 	return state.inventory_count(good_id) >= qty
-
-func apply_buy(good_id: String, qty: int, city: CityDef, state: GameState) -> bool:
-	if not can_buy(good_id, qty, city, state):
-		return false
-	var good: GoodDef = DataLoader.goods[good_id]
-	var total := buy_price(good, city, state) * qty
-	state.set_money(state.money - total)
-	state.inventory_add(good_id, qty)
-	_register_turnover(state, city, total)
-	EventBus.market_trade.emit(good_id, qty, true)
-	return true
 
 func apply_sell(good_id: String, qty: int, city: CityDef, state: GameState) -> bool:
 	if not can_sell(good_id, qty, city, state):

@@ -203,6 +203,7 @@ func _on_cell_press(gid: String, mode: String) -> void:
 		_session.add_give(gid)
 	else:
 		_session.add_take(gid)
+	TradeSystem.remember(_session)
 	_refresh()
 
 func _on_cell_input(event: InputEvent, gid: String, mode: String) -> void:
@@ -211,6 +212,7 @@ func _on_cell_input(event: InputEvent, gid: String, mode: String) -> void:
 			_session.remove_give(gid)
 		else:
 			_session.remove_take(gid)
+		TradeSystem.remember(_session)
 		_refresh()
 
 func _fill_offers() -> void:
@@ -233,9 +235,10 @@ func _fill_offers() -> void:
 
 func _on_accept() -> void:
 	if _session.accept():
-		SaveSystem.save(Game.state, Game.graph)
+		TradeSystem.remember(_session)
 		UiKit.toast(self, tr("TRADE_OK"))
-		_refresh()
+	_refresh()
 
 func _on_leave() -> void:
+	TradeSystem.remember(_session)
 	Router.pop()

@@ -1,6 +1,7 @@
 # Godot 4: кэш и генерируемое
 .godot/
 *.translation
+.godot-bin/
 
 # Экспортированные сборки
 build/

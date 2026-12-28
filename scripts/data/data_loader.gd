@@ -16,6 +16,7 @@ var lore: Dictionary = {}
 var map_weights: Dictionary = {}
 var schemas: Dictionary = {}
 var loc_table: Dictionary = {}
+var raw_data: Dictionary = {}
 var loaded: bool = false
 
 func _ready() -> void:
@@ -32,6 +33,7 @@ func load_all() -> void:
 	map_weights.clear()
 	schemas.clear()
 	loc_table.clear()
+	raw_data.clear()
 
 	for d in _read_collection("res://data/goods.json").get("items", []):
 		var g = GoodDef.new()
@@ -77,9 +79,12 @@ func _read_collection(path: String) -> Dictionary:
 		schemas[path] = int(d.get("schema_version", 0))
 		var items: Variant = d.get("items", [])
 		var payload: Variant = d.get("data", {})
+		var result_items: Array = items if typeof(items) == TYPE_ARRAY else []
+		if path != "res://data/map_weights.json":
+			raw_data[path.get_file().get_basename()] = result_items.duplicate(true)
 		return {
 			"schema": int(d.get("schema_version", 0)),
-			"items": items if typeof(items) == TYPE_ARRAY else [],
+			"items": result_items,
 			"data": payload if typeof(payload) == TYPE_DICTIONARY else {},
 		}
 	push_error("DataLoader: неожиданная структура %s" % path)

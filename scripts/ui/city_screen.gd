@@ -6,6 +6,9 @@ const GoodDef := preload("res://scripts/data/good_def.gd")
 var _city: CityDef
 var _tabs: TabContainer
 var _market_list: VBoxContainer
+var _rest_button: Button
+var _rest_hint: Label
+var _reputation_box: VBoxContainer
 
 func setup(params: Dictionary) -> void:
 	_city = DataLoader.cities.get(str(params.get("city_id", "")))
@@ -31,8 +34,7 @@ func setup(params: Dictionary) -> void:
 	EventBus.inventory_changed.connect(_refresh_market)
 	EventBus.money_changed.connect(_on_money)
 
-	if not Game.state.tutorial_seen_city:
-		Game.state.tutorial_seen_city = true
+	if Game.mark_tutorial("city"):
 		_show_tutorial(tr("TUTORIAL_CITY"))
 
 func _on_money(_value: int) -> void:
@@ -123,7 +125,8 @@ func _build_rumors() -> void:
 		text.custom_minimum_size = Vector2(520, 0)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
-		var button := UiKit.button(tr("CITY_RUMOR_BUY"))
+		var rumor_cost := int(DataLoader.map_weights.get("balance", {}).get("rumor_cost", 5))
+		var button := UiKit.button(tr("CITY_RUMOR_COST") % rumor_cost)
 		row.add_child(button)
 		if Game.state.rumors_bought.has(key):
 			text.text = DataLoader.loc(_city.rumor_keys[i], _city.rumors[i])
@@ -133,49 +136,55 @@ func _build_rumors() -> void:
 			text.text = "•••"
 			button.pressed.connect(_buy_rumor.bind(key, i, text, button))
 
-func _buy_rumor(key: String, index: int, text: Label, button: Button) -> void:
-	var cost := int(DataLoader.map_weights.get("balance", {}).get("rumor_cost", 5))
-	if Game.state.money < cost:
-		UiKit.toast(self, tr("MSG_NO_MONEY"))
+func _buy_rumor(_key: String, index: int, text: Label, button: Button) -> void:
+	var error := Game.buy_rumor(_city.id, index)
+	if error != "":
+		UiKit.toast(self, tr(error))
 		return
-	Game.state.set_money(Game.state.money - cost)
-	Game.state.rumors_bought.append(key)
 	text.text = DataLoader.loc(_city.rumor_keys[index], _city.rumors[index])
 	button.disabled = true
 	button.text = tr("CITY_RUMOR_BOUGHT")
 
 func _build_reputation() -> void:
-	var box := VBoxContainer.new()
-	box.name = "RepTab"
-	_add_tab(box, "CITY_REP")
-	var level := int(Game.state.reputation.get(_city.faction, 0))
-	box.add_child(UiKit.label(tr("REP_%d" % level), UiKit.ACCENT, 28))
-	box.add_child(UiKit.label(tr("CITY_REP_EFFECT"), UiKit.TEXT, 18))
-	box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_BUY"), clampf(1.0 - 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
-	box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_SELL"), clampf(1.0 + 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
-	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), DataLoader.faction_name(_city.faction)], UiKit.MUTED, 16))
+	_reputation_box = VBoxContainer.new()
+	_reputation_box.name = "RepTab"
+	_add_tab(_reputation_box, "CITY_REP")
+	_refresh_reputation()
 
 func _build_rest() -> void:
 	var box := VBoxContainer.new()
 	box.name = "RestTab"
 	_add_tab(box, "CITY_REST")
 	var cost := int(DataLoader.map_weights.get("balance", {}).get("rest_cost", 15))
-	var button := UiKit.button(tr("CITY_REST_BTN"))
-	box.add_child(button)
-	var has_debuff := not StatusSystem.debuffs(Game.state).is_empty()
-	button.disabled = not has_debuff or Game.state.money < cost
-	if not has_debuff:
-		box.add_child(UiKit.label(tr("CITY_REST_NONE"), UiKit.MUTED, 16))
-	button.pressed.connect(_rest.bind(button, cost))
+	_rest_button = UiKit.button(tr("CITY_REST_COST") % cost)
+	box.add_child(_rest_button)
+	_rest_hint = UiKit.label("", UiKit.MUTED, 16)
+	box.add_child(_rest_hint)
+	_rest_button.pressed.connect(_rest)
+	_refresh_rest()
 
-func _rest(button: Button, cost: int) -> void:
-	var debuffs := StatusSystem.debuffs(Game.state)
-	if debuffs.is_empty():
+func _refresh_rest() -> void:
+	if _rest_button == null or Game.state == null:
 		return
-	Game.state.set_money(Game.state.money - cost)
-	StatusSystem.remove(Game.state, debuffs[0])
-	button.disabled = true
-	UiKit.toast(self, tr("CITY_REST_BTN"))
+	_rest_button.disabled = not Game.can_rest(_city.id)
+	if Game.state.rested:
+		_rest_hint.text = tr("CITY_REST_DONE")
+	elif StatusSystem.debuffs(Game.state).is_empty():
+		_rest_hint.text = tr("CITY_REST_NONE")
+	elif not Game.can_rest(_city.id):
+		_rest_hint.text = tr("MSG_NO_MONEY")
+	else:
+		_rest_hint.text = ""
+
+func _rest() -> void:
+	if Game.rest(_city.id):
+		UiKit.toast(self, tr("CITY_REST_DONE"))
+	_refresh_rest()
+
+func on_shown() -> void:
+	_refresh_market()
+	_refresh_rest()
+	_refresh_reputation()
 
 func _show_tutorial(text: String) -> void:
 	var dialog := AcceptDialog.new()
@@ -186,6 +195,18 @@ func _show_tutorial(text: String) -> void:
 	dialog.confirmed.connect(dialog.queue_free)
 
 func _on_leave() -> void:
-	SaveSystem.save(Game.state, Game.graph)
 	Router.pop()
 	Game.leave_node()
+
+func _refresh_reputation() -> void:
+	if _reputation_box == null or Game.state == null:
+		return
+	for child in _reputation_box.get_children():
+		_reputation_box.remove_child(child)
+		child.queue_free()
+	var level := int(Game.state.reputation.get(_city.faction, 0))
+	_reputation_box.add_child(UiKit.label(tr("REP_%d" % level), UiKit.ACCENT, 28))
+	_reputation_box.add_child(UiKit.label(tr("CITY_REP_EFFECT"), UiKit.TEXT, 18))
+	_reputation_box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_BUY"), clampf(1.0 - 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
+	_reputation_box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_SELL"), clampf(1.0 + 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
+	_reputation_box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), DataLoader.faction_name(_city.faction)], UiKit.MUTED, 16))

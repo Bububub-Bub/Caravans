@@ -19,6 +19,13 @@ var tutorial_seen_city: bool = false
 var tutorial_seen_poi: bool = false
 var rumors_bought: Array[String] = []
 var merchant_stock: Dictionary = {}
+var node_active: bool = false
+var poi_done: bool = false
+var poi_texts: Array = []
+var poi_refusals: Array = []
+var rested: bool = false
+var trade_draft: Dictionary = {}
+var ended: bool = false
 
 func _find_slot(good_id: String) -> int:
 	for i in inventory.size():
@@ -98,7 +105,14 @@ func to_dict() -> Dictionary:
 		"rngCounter": rng_counter,
 		"tutorialSeenCity": tutorial_seen_city,
 		"tutorialSeenPoi": tutorial_seen_poi,
-		"rumorsBought": rumors_bought.duplicate(), "merchantStock": merchant_stock.duplicate(true),
+		"rumorsBought": rumors_bought.duplicate(),
+		"merchantStock": merchant_stock.duplicate(true),
+		"nodeActive": node_active,
+		"poiDone": poi_done,
+		"poiTexts": poi_texts.duplicate(),
+		"poiRefusals": poi_refusals.duplicate(),
+		"rested": rested,
+		"tradeDraft": trade_draft.duplicate(true)
 	}
 
 func apply_dict(d: Dictionary) -> void:
@@ -136,6 +150,13 @@ func apply_dict(d: Dictionary) -> void:
 	rng_counter = int(d.get("rngCounter", 0))
 	tutorial_seen_city = bool(d.get("tutorialSeenCity", false))
 	tutorial_seen_poi = bool(d.get("tutorialSeenPoi", false))
+	node_active = bool(d.get("nodeActive", current_node_id != ""))
+	poi_done = bool(d.get("poiDone", false))
+	poi_texts = (d.get("poiTexts", []) as Array).duplicate()
+	poi_refusals = (d.get("poiRefusals", []) as Array).duplicate()
+	rested = bool(d.get("rested", false))
+	trade_draft = (d.get("tradeDraft", {}) as Dictionary).duplicate(true)
+	ended = false
 
 func tick_price_mods() -> void:
 	for key in price_history.keys():

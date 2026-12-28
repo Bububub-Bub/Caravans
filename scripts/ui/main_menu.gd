@@ -22,32 +22,47 @@ func setup(_params: Dictionary = {}) -> void:
 	quit.pressed.connect(_on_quit)
 	box.add_child(quit)
 
-func _on_new_game() -> void:
-	SaveSystem.clear()
-	Game.new_game(randi())
-	Router.replace("WorldMap")
-
-func _on_continue() -> void:
-	if Game.continue_game():
-		Router.replace("WorldMap")
-	else:
-		_show_corrupt_dialog()
-
 func _on_journal() -> void:
 	Router.push("JournalScreen")
 
 func _on_quit() -> void:
 	get_tree().quit()
 
+func _on_new_game() -> void:
+	if Game.new_game(randi()):
+		Router.replace("WorldMap")
+	else:
+		UiKit.toast(self, tr("MSG_MAP_FAILED"))
+
+func _on_continue() -> void:
+	if not Game.continue_game():
+		_show_corrupt_dialog()
+		return
+	Router.replace("WorldMap")
+	if Game.is_bankrupt():
+		Game.state.ended = true
+		SaveSystem.clear()
+		EventBus.game_over.emit("bankruptcy")
+		return
+	if Game.state.node_active:
+		var node = Game.graph.get_node_by_id(Game.state.current_node_id)
+		if node != null:
+			if node.node_type == "city":
+				Router.push("CityScreen", {"city_id": node.ref_id})
+			elif node.node_type == "poi":
+				Router.push("PoiScreen", {"poi_id": node.ref_id})
+
 func _show_corrupt_dialog() -> void:
 	var dialog := AcceptDialog.new()
-	dialog.title = tr("SAVE_CORRUPT_TITLE")
-	dialog.dialog_text = tr("SAVE_CORRUPT_TEXT")
-	dialog.confirmed.connect(_on_corrupt_confirmed)
+	if SaveSystem.last_error == "unsupported":
+		dialog.title = tr("SAVE_UNSUPPORTED_TITLE")
+		dialog.dialog_text = tr("SAVE_UNSUPPORTED_TEXT")
+	else:
+		SaveSystem.clear()
+		dialog.title = tr("SAVE_CORRUPT_TITLE")
+		dialog.dialog_text = tr("SAVE_CORRUPT_TEXT")
+	dialog.ok_button_text = tr("TUTORIAL_OK")
 	add_child(dialog)
+	dialog.confirmed.connect(func() -> void: Router.replace("MainMenu"))
+	dialog.canceled.connect(func() -> void: Router.replace("MainMenu"))
 	dialog.popup_centered()
-
-func _on_corrupt_confirmed() -> void:
-	SaveSystem.clear()
-	Game.new_game(randi())
-	Router.replace("WorldMap")

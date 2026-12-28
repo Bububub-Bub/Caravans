@@ -103,7 +103,21 @@ func node_icon(subtype: String, node_type: String, size: int = 68) -> TextureRec
 	return icon("nodes", "city" if node_type == "city" else subtype, size)
 
 func status_icon(status_id: String, size: int = 34) -> TextureRect:
-	return icon("statuses", status_id, size)
+	var rect := icon("statuses", status_id, size)
+	if rect.texture != null:
+		return rect
+	var def = DataLoader.statuses.get(status_id)
+	var color: Color = BUFF
+	if def != null and def.kind == "debuff":
+		color = DEBUFF
+	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for y in range(2, 14):
+		for x in range(2, 14):
+			if absi(x * 2 - 15) + absi(y * 2 - 15) <= 15:
+				image.set_pixel(x, y, color)
+	rect.texture = ImageTexture.create_from_image(image)
+	return rect
 
 func toast(root: Control, text: String) -> void:
 	var holder := Control.new()
