@@ -30,7 +30,7 @@ func setup(_params: Dictionary = {}) -> void:
 			list.add_child(UiKit.label(tr("JOURNAL_EMPTY"), UiKit.MUTED, 16))
 			continue
 		for def in entries:
-			var button := UiKit.button(def.title)
+			var button := UiKit.button(DataLoader.loc(def.title_key, def.title))
 			button.pressed.connect(_show_detail.bind(def))
 			list.add_child(button)
 
@@ -54,4 +54,4 @@ func _refresh_progress() -> void:
 	_progress.text = "%s: %d / %d" % [tr("JOURNAL_PROGRESS"), Game.state.lore_discovered.size(), DataLoader.lore.size()]
 
 func _show_detail(def: LoreDef) -> void:
-	_detail.text = "%s\n\n%s" % [def.title, def.text]
+	_detail.text = "%s\n\n%s" % [DataLoader.loc(def.title_key, def.title), DataLoader.loc(def.text_key, def.text)]

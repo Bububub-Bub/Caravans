@@ -85,6 +85,6 @@ func _tooltip_text() -> String:
 		return ""
 	if node_type == "city":
 		var city: CityDef = DataLoader.cities.get(node.ref_id)
-		return "%s — %s" % [tr("NODE_CITY"), city.name if city != null else "?"]
+		return "%s — %s" % [tr("NODE_CITY"), DataLoader.loc(city.name_key, city.name) if city != null else "?"]
 	var poi: PoiDef = DataLoader.pois.get(node.ref_id)
-	return "%s — %s" % [tr("NODE_%s" % subtype), poi.title if poi != null else "?"]
+	return "%s — %s" % [tr("NODE_%s" % subtype), DataLoader.loc(poi.title_key, poi.title) if poi != null else "?"]

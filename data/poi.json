@@ -17,7 +17,9 @@
 					],
 					"id": "pay",
 					"label": "Заплатить пошлину (20 монет)",
-					"resultText": "Бандиты довольно кивают и убирают копья."
+					"label_key": "POI_poi_bandit_01_CHOICE_pay",
+					"resultText": "Бандиты довольно кивают и убирают копья.",
+					"resultText_key": "POI_poi_bandit_01_RESULT_pay"
 				},
 				{
 					"condition": "true",
@@ -36,6 +38,7 @@
 										}
 									],
 									"resultText": "Вас обобрали и выгнали на дорогу.",
+									"resultText_key": "POI_poi_bandit_01_RANDOM_fight_0",
 									"weight": 60.0
 								},
 								{
@@ -51,6 +54,7 @@
 										}
 									],
 									"resultText": "Вы отбились с добычей, но получили рану.",
+									"resultText_key": "POI_poi_bandit_01_RANDOM_fight_1",
 									"weight": 40.0
 								}
 							],
@@ -59,6 +63,7 @@
 					],
 					"id": "fight",
 					"label": "Отбиться",
+					"label_key": "POI_poi_bandit_01_CHOICE_fight",
 					"resultText": ""
 				}
 			],
@@ -66,7 +71,9 @@
 			"loreFragmentId": "lore_bandits_1",
 			"subtype": "bandit_camp",
 			"text": "На привале дымятся угли. Из тени выходят трое с копьями: «Пошлина, торговец».",
-			"title": "Лагерь бандитов"
+			"text_key": "POI_poi_bandit_01_TEXT",
+			"title": "Лагерь бандитов",
+			"title_key": "POI_poi_bandit_01_TITLE"
 		},
 		{
 			"choices": [
@@ -86,7 +93,9 @@
 					],
 					"id": "offer_goods",
 					"label": "Отдать часть товара",
-					"resultText": "Они берут зерно и молча расступаются."
+					"label_key": "POI_poi_bandit_02_CHOICE_offer_goods",
+					"resultText": "Они берут зерно и молча расступаются.",
+					"resultText_key": "POI_poi_bandit_02_RESULT_offer_goods"
 				},
 				{
 					"condition": "true",
@@ -101,6 +110,7 @@
 										}
 									],
 									"resultText": "Погоня отстала, но кошель полегчал.",
+									"resultText_key": "POI_poi_bandit_02_RANDOM_run_0",
 									"weight": 50.0
 								},
 								{
@@ -116,6 +126,7 @@
 										}
 									],
 									"resultText": "Вам достали копьём по плечу.",
+									"resultText_key": "POI_poi_bandit_02_RANDOM_run_1",
 									"weight": 50.0
 								}
 							],
@@ -124,6 +135,7 @@
 					],
 					"id": "run",
 					"label": "Прорваться",
+					"label_key": "POI_poi_bandit_02_CHOICE_run",
 					"resultText": ""
 				}
 			],
@@ -131,7 +143,9 @@
 			"loreFragmentId": "lore_bandits_2",
 			"subtype": "bandit_camp",
 			"text": "Мост перекрыт телегой, за ней — четверо в лохмотьях.",
-			"title": "Засада у моста"
+			"text_key": "POI_poi_bandit_02_TEXT",
+			"title": "Засада у моста",
+			"title_key": "POI_poi_bandit_02_TITLE"
 		},
 		{
 			"choices": [
@@ -150,24 +164,29 @@
 					],
 					"id": "bribe",
 					"label": "Дать на лапу (15 монет)",
-					"resultText": "Опись закрывается, вас пропускают без досмотра."
+					"label_key": "POI_poi_guard_01_CHOICE_bribe",
+					"resultText": "Опись закрывается, вас пропускают без досмотра.",
+					"resultText_key": "POI_poi_guard_01_RESULT_bribe"
 				},
 				{
 					"condition": "true",
 					"effects": [
 						{
-							"type": "guard_search",
 							"baseFine": 25,
-							"fineStatusId": "smuggler_mark",
-							"fineDuration": 3,
-							"cleanStatusId": "patrol",
 							"cleanDuration": 1,
+							"cleanStatusId": "patrol",
+							"cleanText": "Досмотр прошёл спокойно.",
+							"cleanText_key": "POI_poi_guard_01_GUARD_CLEAN",
+							"fineDuration": 3,
+							"fineStatusId": "smuggler_mark",
 							"fineText": "Досмотр нашёл контрабанду. Штраф {fine} монет и отметка в бумагах.",
-							"cleanText": "Досмотр прошёл спокойно."
+							"fineText_key": "POI_poi_guard_01_GUARD_FINE",
+							"type": "guard_search"
 						}
 					],
 					"id": "show",
 					"label": "Показать товар",
+					"label_key": "POI_poi_guard_01_CHOICE_show",
 					"resultText": ""
 				}
 			],
@@ -175,7 +194,9 @@
 			"loreFragmentId": "lore_guard_2",
 			"subtype": "guard_post",
 			"text": "Стражник лениво листает опись. «Контрабанда есть?»",
-			"title": "Пост стражи"
+			"text_key": "POI_poi_guard_01_TEXT",
+			"title": "Пост стражи",
+			"title_key": "POI_poi_guard_01_TITLE"
 		},
 		{
 			"choices": [
@@ -190,7 +211,9 @@
 					],
 					"id": "wait",
 					"label": "Переждать в стороне",
-					"resultText": "Вы теряете время, но проходите без вопросов."
+					"label_key": "POI_poi_guard_02_CHOICE_wait",
+					"resultText": "Вы теряете время, но проходите без вопросов.",
+					"resultText_key": "POI_poi_guard_02_RESULT_wait"
 				},
 				{
 					"condition": "true",
@@ -206,6 +229,7 @@
 										}
 									],
 									"resultText": "Вас записали и пропустили.",
+									"resultText_key": "POI_poi_guard_02_RANDOM_declare_0",
 									"weight": 65.0
 								},
 								{
@@ -216,6 +240,7 @@
 										}
 									],
 									"resultText": "Пошлина за проезд — двадцать монет.",
+									"resultText_key": "POI_poi_guard_02_RANDOM_declare_1",
 									"weight": 35.0
 								}
 							],
@@ -224,6 +249,7 @@
 					],
 					"id": "declare",
 					"label": "Объявить груз",
+					"label_key": "POI_poi_guard_02_CHOICE_declare",
 					"resultText": ""
 				}
 			],
@@ -231,7 +257,9 @@
 			"loreFragmentId": "lore_highpass_1",
 			"subtype": "guard_post",
 			"text": "Ветер рвёт плащи. Стражники проверяют каждую телегу.",
-			"title": "Застава на перевале"
+			"text_key": "POI_poi_guard_02_TEXT",
+			"title": "Застава на перевале",
+			"title_key": "POI_poi_guard_02_TITLE"
 		},
 		{
 			"choices": [
@@ -248,6 +276,7 @@
 										}
 									],
 									"resultText": "Под камнем — старый кошель с монетами.",
+									"resultText_key": "POI_poi_ruins_01_RANDOM_dig_0",
 									"weight": 55.0
 								},
 								{
@@ -259,6 +288,7 @@
 										}
 									],
 									"resultText": "Обвал задел плечо.",
+									"resultText_key": "POI_poi_ruins_01_RANDOM_dig_1",
 									"weight": 45.0
 								}
 							],
@@ -267,6 +297,7 @@
 					],
 					"id": "dig",
 					"label": "Копать",
+					"label_key": "POI_poi_ruins_01_CHOICE_dig",
 					"resultText": ""
 				},
 				{
@@ -284,14 +315,18 @@
 					],
 					"id": "lore",
 					"label": "Осмотреть надписи",
-					"resultText": "Вы разобрали древнюю строку — и будто что-то отпустило."
+					"label_key": "POI_poi_ruins_01_CHOICE_lore",
+					"resultText": "Вы разобрали древнюю строку — и будто что-то отпустило.",
+					"resultText_key": "POI_poi_ruins_01_RESULT_lore"
 				}
 			],
 			"id": "poi_ruins_01",
 			"loreFragmentId": "lore_ruins_1",
 			"subtype": "ruins",
 			"text": "Кладка вросла в склон. Под обвалом что-то блестит.",
-			"title": "Развалины башни"
+			"text_key": "POI_poi_ruins_01_TEXT",
+			"title": "Развалины башни",
+			"title_key": "POI_poi_ruins_01_TITLE"
 		},
 		{
 			"choices": [
@@ -308,6 +343,7 @@
 										}
 									],
 									"resultText": "На дне — россыпь монет.",
+									"resultText_key": "POI_poi_ruins_02_RANDOM_wade_0",
 									"weight": 50.0
 								},
 								{
@@ -323,6 +359,7 @@
 										}
 									],
 									"resultText": "Вы промокли и промёрзли.",
+									"resultText_key": "POI_poi_ruins_02_RANDOM_wade_1",
 									"weight": 50.0
 								}
 							],
@@ -331,6 +368,7 @@
 					],
 					"id": "wade",
 					"label": "Брести по воде",
+					"label_key": "POI_poi_ruins_02_CHOICE_wade",
 					"resultText": ""
 				},
 				{
@@ -344,14 +382,18 @@
 					],
 					"id": "skip",
 					"label": "Обойти",
-					"resultText": "Вы обходите низину стороной, сохранив силы."
+					"label_key": "POI_poi_ruins_02_CHOICE_skip",
+					"resultText": "Вы обходите низину стороной, сохранив силы.",
+					"resultText_key": "POI_poi_ruins_02_RESULT_skip"
 				}
 			],
 			"id": "poi_ruins_02",
 			"loreFragmentId": "lore_ruins_2",
 			"subtype": "ruins",
 			"text": "Низина, залитая водой. Из мутной глади торчат столбы.",
-			"title": "Затонувший двор"
+			"text_key": "POI_poi_ruins_02_TEXT",
+			"title": "Затонувший двор",
+			"title_key": "POI_poi_ruins_02_TITLE"
 		},
 		{
 			"choices": [
@@ -373,6 +415,7 @@
 										}
 									],
 									"resultText": "Тепло разливается по телу — дорога будет доброй.",
+									"resultText_key": "POI_poi_shrine_01_RANDOM_offer_0",
 									"weight": 65.0
 								},
 								{
@@ -384,6 +427,7 @@
 										}
 									],
 									"resultText": "Лик остаётся безучастным. Что-то сломано.",
+									"resultText_key": "POI_poi_shrine_01_RANDOM_offer_1",
 									"weight": 35.0
 								}
 							],
@@ -392,6 +436,7 @@
 					],
 					"id": "offer",
 					"label": "Оставить подношение (10 монет)",
+					"label_key": "POI_poi_shrine_01_CHOICE_offer",
 					"resultText": ""
 				},
 				{
@@ -404,14 +449,18 @@
 					],
 					"id": "pass",
 					"label": "Пройти мимо",
-					"resultText": "Вы идёте дальше, не оглядываясь."
+					"label_key": "POI_poi_shrine_01_CHOICE_pass",
+					"resultText": "Вы идёте дальше, не оглядываясь.",
+					"resultText_key": "POI_poi_shrine_01_RESULT_pass"
 				}
 			],
 			"id": "poi_shrine_01",
 			"loreFragmentId": "lore_shrine_1",
 			"subtype": "shrine",
 			"text": "Каменный лик смотрит в никуда. У подножия — монеты и засохшие цветы.",
-			"title": "Святилище у дороги"
+			"text_key": "POI_poi_shrine_01_TEXT",
+			"title": "Святилище у дороги",
+			"title_key": "POI_poi_shrine_01_TITLE"
 		},
 		{
 			"choices": [
@@ -429,6 +478,7 @@
 										}
 									],
 									"resultText": "Тишина отвечает вам согласием.",
+									"resultText_key": "POI_poi_shrine_02_RANDOM_pray_0",
 									"weight": 60.0
 								},
 								{
@@ -440,6 +490,7 @@
 										}
 									],
 									"resultText": "Вы уходите с тяжёлым сердцем.",
+									"resultText_key": "POI_poi_shrine_02_RANDOM_pray_1",
 									"weight": 40.0
 								}
 							],
@@ -448,6 +499,7 @@
 					],
 					"id": "pray",
 					"label": "Помолиться",
+					"label_key": "POI_poi_shrine_02_CHOICE_pray",
 					"resultText": ""
 				},
 				{
@@ -460,14 +512,18 @@
 					],
 					"id": "rest",
 					"label": "Переждать непогоду",
-					"resultText": "Вы сидите под стеной, пока не стихнет ветер."
+					"label_key": "POI_poi_shrine_02_CHOICE_rest",
+					"resultText": "Вы сидите под стеной, пока не стихнет ветер.",
+					"resultText_key": "POI_poi_shrine_02_RESULT_rest"
 				}
 			],
 			"id": "poi_shrine_02",
 			"loreFragmentId": "lore_shrine_2",
 			"subtype": "shrine",
 			"text": "Стены стоят, крыши нет. Внутри — сухой пол и запах ладана.",
-			"title": "Часовня без крыши"
+			"text_key": "POI_poi_shrine_02_TEXT",
+			"title": "Часовня без крыши",
+			"title_key": "POI_poi_shrine_02_TITLE"
 		},
 		{
 			"choices": [
@@ -486,7 +542,9 @@
 					],
 					"id": "listen",
 					"label": "Послушать разговоры (5 монет)",
-					"resultText": "Вы узнаёте, где что дорого. Торговля пойдёт бойчее."
+					"label_key": "POI_poi_tavern_01_CHOICE_listen",
+					"resultText": "Вы узнаёте, где что дорого. Торговля пойдёт бойчее.",
+					"resultText_key": "POI_poi_tavern_01_RESULT_listen"
 				},
 				{
 					"condition": "money >= 8",
@@ -502,14 +560,18 @@
 					],
 					"id": "eat",
 					"label": "Взять похлёбку",
-					"resultText": "Горячее снимает боль в плече."
+					"label_key": "POI_poi_tavern_01_CHOICE_eat",
+					"resultText": "Горячее снимает боль в плече.",
+					"resultText_key": "POI_poi_tavern_01_RESULT_eat"
 				}
 			],
 			"id": "poi_tavern_01",
 			"loreFragmentId": "lore_tavern_1",
 			"subtype": "tavern",
 			"text": "Дымно, шумно, пахнет жареным мясом. За стойкой — женщина с ножом.",
-			"title": "Придорожная таверна"
+			"text_key": "POI_poi_tavern_01_TEXT",
+			"title": "Придорожная таверна",
+			"title_key": "POI_poi_tavern_01_TITLE"
 		},
 		{
 			"choices": [
@@ -528,7 +590,9 @@
 					],
 					"id": "trade",
 					"label": "Продать лишнее (10 монет)",
-					"resultText": "Хозяин забирает вино и отсчитывает монеты."
+					"label_key": "POI_poi_tavern_02_CHOICE_trade",
+					"resultText": "Хозяин забирает вино и отсчитывает монеты.",
+					"resultText_key": "POI_poi_tavern_02_RESULT_trade"
 				},
 				{
 					"condition": "money >= 12",
@@ -545,14 +609,18 @@
 					],
 					"id": "sleep",
 					"label": "Снять угол на ночь (12 монет)",
-					"resultText": "Вы спите спокойно и выходите на рассвете."
+					"label_key": "POI_poi_tavern_02_CHOICE_sleep",
+					"resultText": "Вы спите спокойно и выходите на рассвете.",
+					"resultText_key": "POI_poi_tavern_02_RESULT_sleep"
 				}
 			],
 			"id": "poi_tavern_02",
 			"loreFragmentId": "lore_tavern_2",
 			"subtype": "tavern",
 			"text": "Хозяин протирает кружки и косится на ваш тюк.",
-			"title": "Постоялый двор «Три копья»"
+			"text_key": "POI_poi_tavern_02_TEXT",
+			"title": "Постоялый двор «Три копья»",
+			"title_key": "POI_poi_tavern_02_TITLE"
 		}
 	],
 	"schema_version": 2

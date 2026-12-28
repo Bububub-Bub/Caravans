@@ -1,89 +1,13 @@
 {
 	"items": [
-		{
-			"basePrice": 10.0,
-			"category": "bulk",
-			"id": "grain",
-			"illegal": false,
-			"name": "Зерно",
-			"tags": [
-				"perishable"
-			],
-			"weight": 2.0
-		},
-		{
-			"basePrice": 15.0,
-			"category": "bulk",
-			"id": "salt",
-			"illegal": false,
-			"name": "Соль",
-			"tags": [],
-			"weight": 1.0
-		},
-		{
-			"basePrice": 25.0,
-			"category": "bulk",
-			"id": "iron",
-			"illegal": false,
-			"name": "Железо",
-			"tags": [
-				"heavy"
-			],
-			"weight": 3.0
-		},
-		{
-			"basePrice": 30.0,
-			"category": "common",
-			"id": "cloth",
-			"illegal": false,
-			"name": "Ткань",
-			"tags": [],
-			"weight": 1.0
-		},
-		{
-			"basePrice": 40.0,
-			"category": "common",
-			"id": "wine",
-			"illegal": false,
-			"name": "Вино",
-			"tags": [
-				"perishable"
-			],
-			"weight": 2.0
-		},
-		{
-			"basePrice": 50.0,
-			"category": "luxury",
-			"id": "spice",
-			"illegal": false,
-			"name": "Перец",
-			"tags": [
-				"perishable"
-			],
-			"weight": 1.0
-		},
-		{
-			"basePrice": 80.0,
-			"category": "illegal",
-			"id": "contraband",
-			"illegal": true,
-			"name": "Контрабанда",
-			"tags": [
-				"risky"
-			],
-			"weight": 1.0
-		},
-		{
-			"basePrice": 120.0,
-			"category": "luxury",
-			"id": "relic",
-			"illegal": false,
-			"name": "Реликвия",
-			"tags": [
-				"fragile"
-			],
-			"weight": 1.0
-		}
+		{ "basePrice": 10.0, "category": "bulk", "id": "grain", "illegal": false, "name": "Зерно", "name_key": "GOOD_grain_NAME", "tags": ["perishable"], "weight": 2.0 },
+		{ "basePrice": 15.0, "category": "bulk", "id": "salt", "illegal": false, "name": "Соль", "name_key": "GOOD_salt_NAME", "tags": [], "weight": 1.0 },
+		{ "basePrice": 25.0, "category": "bulk", "id": "iron", "illegal": false, "name": "Железо", "name_key": "GOOD_iron_NAME", "tags": ["heavy"], "weight": 3.0 },
+		{ "basePrice": 30.0, "category": "common", "id": "cloth", "illegal": false, "name": "Ткань", "name_key": "GOOD_cloth_NAME", "tags": [], "weight": 1.0 },
+		{ "basePrice": 40.0, "category": "common", "id": "wine", "illegal": false, "name": "Вино", "name_key": "GOOD_wine_NAME", "tags": ["perishable"], "weight": 2.0 },
+		{ "basePrice": 50.0, "category": "luxury", "id": "spice", "illegal": false, "name": "Перец", "name_key": "GOOD_spice_NAME", "tags": ["perishable"], "weight": 1.0 },
+		{ "basePrice": 80.0, "category": "illegal", "id": "contraband", "illegal": true, "name": "Контрабанда", "name_key": "GOOD_contraband_NAME", "tags": ["risky"], "weight": 1.0 },
+		{ "basePrice": 120.0, "category": "luxury", "id": "relic", "illegal": false, "name": "Реликвия", "name_key": "GOOD_relic_NAME", "tags": ["fragile"], "weight": 1.0 }
 	],
 	"schema_version": 2
 }

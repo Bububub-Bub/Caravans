@@ -19,17 +19,17 @@ func setup(params: Dictionary) -> void:
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(head)
 	head.add_child(UiKit.node_icon(_poi.subtype, "poi", 72))
-	var title := UiKit.title(_poi.title, 36)
+	var title := UiKit.title(DataLoader.loc(_poi.title_key, _poi.title), 36)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
 
-	box.add_child(UiKit.label(_poi.text, UiKit.TEXT, 20, true))
+	box.add_child(UiKit.label(DataLoader.loc(_poi.text_key, _poi.text), UiKit.TEXT, 20, true))
 
 	var choices := VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 8)
 	box.add_child(choices)
 	for choice in _poi.choices:
-		var button := UiKit.button(choice.label)
+		var button := UiKit.button(DataLoader.loc(choice.label_key, choice.label))
 		button.custom_minimum_size = Vector2(0, 44)
 		button.disabled = not ConditionParser.evaluate(choice.condition, Game.state)
 		button.pressed.connect(_on_choice.bind(choice))
@@ -57,7 +57,7 @@ func _on_choice(choice: ChoiceDef) -> void:
 	var result := EffectExecutor.execute(choice.effects, Game.state)
 	var texts: Array = []
 	if choice.result_text != "":
-		texts.append(choice.result_text)
+		texts.append(DataLoader.loc(choice.result_text_key, choice.result_text))
 	texts.append_array(result["result_texts"])
 
 	var panel := PanelContainer.new()

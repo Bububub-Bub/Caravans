@@ -38,7 +38,7 @@ func setup(params: Dictionary) -> void:
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
 
-	column.add_child(UiKit.title("%s — %s" % [tr("TRADE_TITLE"), _city.name], 30))
+	column.add_child(UiKit.title("%s — %s" % [tr("TRADE_TITLE"), DataLoader.loc(_city.name_key, _city.name)], 30))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
@@ -152,7 +152,7 @@ func _fill_player() -> void:
 			continue
 		var left: int = Game.state.inventory_count(gid) - _session.give_qty(gid)
 		var price: int = EconomySystem.sell_price(good, _city, Game.state)
-		_player_grid.add_child(_cell(gid, good.name, left, price, "give"))
+		_player_grid.add_child(_cell(gid, DataLoader.loc(good.name_key, good.name), left, price, "give"))
 
 func _fill_merchant() -> void:
 	for child in _merchant_grid.get_children():
@@ -168,7 +168,7 @@ func _fill_merchant() -> void:
 			continue
 		var left: int = _session.stock_qty(gid) - _session.take_qty(gid)
 		var price: int = EconomySystem.buy_price(good, _city, Game.state)
-		_merchant_grid.add_child(_cell(gid, good.name, left, price, "take"))
+		_merchant_grid.add_child(_cell(gid, DataLoader.loc(good.name_key, good.name), left, price, "take"))
 
 func _cell(gid: String, good_name: String, left: int, price: int, mode: String) -> Control:
 	var panel := PanelContainer.new()
@@ -221,13 +221,13 @@ func _fill_offers() -> void:
 	for gid in _session.give.keys():
 		var good: GoodDef = DataLoader.goods.get(gid)
 		if good != null:
-			var l := UiKit.label("%s ×%d" % [good.name, _session.give_qty(gid)], UiKit.DEBUFF, 16)
+			var l := UiKit.label("%s ×%d" % [DataLoader.loc(good.name_key, good.name), _session.give_qty(gid)], UiKit.DEBUFF, 16)
 			l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			_give_list.add_child(l)
 	for gid in _session.take.keys():
 		var good: GoodDef = DataLoader.goods.get(gid)
 		if good != null:
-			var l := UiKit.label("%s ×%d" % [good.name, _session.take_qty(gid)], UiKit.BUFF, 16)
+			var l := UiKit.label("%s ×%d" % [DataLoader.loc(good.name_key, good.name), _session.take_qty(gid)], UiKit.BUFF, 16)
 			l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			_take_list.add_child(l)
 

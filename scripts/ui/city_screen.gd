@@ -13,8 +13,7 @@ func setup(params: Dictionary) -> void:
 	if _city == null:
 		box.add_child(UiKit.title("?"))
 		return
-	box.add_child(UiKit.title(_city.name, 44))
-	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), _city.faction], UiKit.MUTED, 16))
+	box.add_child(UiKit.title(DataLoader.loc(_city.name_key, _city.name), 44))
 	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), DataLoader.faction_name(_city.faction)], UiKit.MUTED, 16))
 
 	_tabs = TabContainer.new()
@@ -93,7 +92,7 @@ func _market_row(gid: String, qty: int) -> PanelContainer:
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
 	row.add_child(UiKit.good_icon(gid))
-	row.add_child(UiKit.label(good.name, UiKit.TEXT, 18))
+	row.add_child(UiKit.label(DataLoader.loc(good.name_key, good.name), UiKit.TEXT, 18))
 
 	var info := UiKit.label("", UiKit.MUTED, 16)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -127,7 +126,7 @@ func _build_rumors() -> void:
 		var button := UiKit.button(tr("CITY_RUMOR_BUY"))
 		row.add_child(button)
 		if Game.state.rumors_bought.has(key):
-			text.text = _city.rumors[i]
+			text.text = DataLoader.loc(_city.rumor_keys[i], _city.rumors[i])
 			button.disabled = true
 			button.text = tr("CITY_RUMOR_BOUGHT")
 		else:
@@ -141,7 +140,7 @@ func _buy_rumor(key: String, index: int, text: Label, button: Button) -> void:
 		return
 	Game.state.set_money(Game.state.money - cost)
 	Game.state.rumors_bought.append(key)
-	text.text = _city.rumors[index]
+	text.text = DataLoader.loc(_city.rumor_keys[index], _city.rumors[index])
 	button.disabled = true
 	button.text = tr("CITY_RUMOR_BOUGHT")
 
@@ -151,7 +150,6 @@ func _build_reputation() -> void:
 	_add_tab(box, "CITY_REP")
 	var level := int(Game.state.reputation.get(_city.faction, 0))
 	box.add_child(UiKit.label(tr("REP_%d" % level), UiKit.ACCENT, 28))
-	box.add_child(UiKit.label("%s: %d" % [tr("CITY_FACTION"), level], UiKit.MUTED, 16))
 	box.add_child(UiKit.label(tr("CITY_REP_EFFECT"), UiKit.TEXT, 18))
 	box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_BUY"), clampf(1.0 - 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))
 	box.add_child(UiKit.label("%s: ×%.2f" % [tr("CITY_PRICE_SELL"), clampf(1.0 + 0.02 * level, 0.7, 1.3)], UiKit.MUTED, 16))

@@ -65,7 +65,7 @@ func _apply(effect: Dictionary, state: GameState, result: Dictionary) -> void:
 				var nested := execute(_as_effect_array(branch.get("effects", [])), state)
 				result["applied"].append_array(nested["applied"])
 				result["lore_unlocked"].append_array(nested["lore_unlocked"])
-				var text := str(branch.get("resultText", ""))
+				var text: String = DataLoader.loc(str(branch.get("resultText_key", "")), str(branch.get("resultText", "")))
 				if text != "":
 					result["result_texts"].append(text)
 			result["applied"].append("random")
@@ -76,7 +76,7 @@ func _apply(effect: Dictionary, state: GameState, result: Dictionary) -> void:
 				if ConditionParser.evaluate(str(choice.get("condition", "true")), state):
 					var nested2 := execute(_as_effect_array(choice.get("effects", [])), state)
 					result["applied"].append_array(nested2["applied"])
-					var t := str(choice.get("resultText", ""))
+					var t: String = DataLoader.loc(str(choice.get("resultText_key", "")), str(choice.get("resultText", "")))
 					if t != "":
 						result["result_texts"].append(t)
 					break
@@ -166,7 +166,8 @@ func _guard_search(effect: Dictionary, state: GameState, result: Dictionary) -> 
 		var fine := maxi(1, roundi(float(effect.get("baseFine", 25)) * StatusSystem.modifier(state, "guard_fine")))
 		state.set_money(state.money - fine)
 		StatusSystem.add(state, str(effect.get("fineStatusId", "smuggler_mark")), int(effect.get("fineDuration", 3)))
-		result["result_texts"].append(str(effect.get("fineText", "")).replace("{fine}", str(fine)))
+		var fine_text: String = DataLoader.loc(str(effect.get("fineText_key", "")), str(effect.get("fineText", "")))
+		result["result_texts"].append(fine_text.replace("{fine}", str(fine)))
 	else:
 		StatusSystem.add(state, str(effect.get("cleanStatusId", "patrol")), int(effect.get("cleanDuration", 1)))
-		result["result_texts"].append(str(effect.get("cleanText", "")))
+		result["result_texts"].append(DataLoader.loc(str(effect.get("cleanText_key", "")), str(effect.get("cleanText", ""))))

@@ -15,6 +15,7 @@ var statuses: Dictionary = {}
 var lore: Dictionary = {}
 var map_weights: Dictionary = {}
 var schemas: Dictionary = {}
+var loc_table: Dictionary = {}
 var loaded: bool = false
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func load_all() -> void:
 	lore.clear()
 	map_weights.clear()
 	schemas.clear()
+	loc_table.clear()
 
 	for d in _read_collection("res://data/goods.json").get("items", []):
 		var g = GoodDef.new()
@@ -54,12 +56,13 @@ func load_all() -> void:
 
 	var weights := _read_collection("res://data/map_weights.json")
 	map_weights = (weights.get("data", {}) as Dictionary).duplicate(true)
+	loc_table = _read_loc()
 	loaded = true
 
 	var errors := DataValidator.validate_all({
 		"goods": goods, "cities": cities, "pois": pois,
 		"statuses": statuses, "lore": lore, "schemas": schemas,
-		"map_weights": map_weights,
+		"map_weights": map_weights, "loc": loc_table,
 	})
 	for e in errors:
 		push_error("DataValidator: %s" % e)
@@ -92,6 +95,21 @@ func _read_json(path: String) -> Variant:
 		push_error("DataLoader: битый JSON %s" % path)
 	return parsed
 
+func _read_loc() -> Dictionary:
+	var parsed: Variant = _read_json("res://data/loc_ru.json")
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("DataLoader: loc_ru.json должен быть JSON-объектом")
+		return {}
+	return parsed
+
+func loc(key: String, fallback: String = "") -> String:
+	if key == "":
+		return fallback
+	var raw := str(loc_table.get(key, ""))
+	if raw != "":
+		return tr(raw)
+	return fallback if fallback != "" else key
+
 func faction_name(faction_id: String) -> String:
 	var names: Dictionary = map_weights.get("factions", {})
-	return str(names.get(faction_id, faction_id))
+	return loc("FACTION_%s" % faction_id, str(names.get(faction_id, faction_id)))

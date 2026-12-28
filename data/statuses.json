@@ -2,6 +2,7 @@
 	"items": [
 		{
 			"description": "Риск ограбления снижен вдвое.",
+			"description_key": "STATUS_safe_passage_DESC",
 			"duration": 2.0,
 			"durationType": "moves",
 			"id": "safe_passage",
@@ -13,10 +14,12 @@
 					"value": 0.5
 				}
 			],
-			"name": "Безопасный проход"
+			"name": "Безопасный проход",
+			"name_key": "STATUS_safe_passage_NAME"
 		},
 		{
 			"description": "Штрафы стражи вдвое меньше.",
+			"description_key": "STATUS_patrol_DESC",
 			"duration": 2.0,
 			"durationType": "moves",
 			"id": "patrol",
@@ -28,10 +31,12 @@
 					"value": 0.5
 				}
 			],
-			"name": "Под защитой патруля"
+			"name": "Под защитой патруля",
+			"name_key": "STATUS_patrol_NAME"
 		},
 		{
 			"description": "Цены продажи выше на 10%.",
+			"description_key": "STATUS_blessed_DESC",
 			"duration": 2.0,
 			"durationType": "moves",
 			"id": "blessed",
@@ -43,10 +48,12 @@
 					"value": 1.1
 				}
 			],
-			"name": "Благословение"
+			"name": "Благословение",
+			"name_key": "STATUS_blessed_NAME"
 		},
 		{
 			"description": "Цены продажи ниже на 10%.",
+			"description_key": "STATUS_wounded_DESC",
 			"duration": 2.0,
 			"durationType": "moves",
 			"id": "wounded",
@@ -58,10 +65,12 @@
 					"value": 0.9
 				}
 			],
-			"name": "Ранение"
+			"name": "Ранение",
+			"name_key": "STATUS_wounded_NAME"
 		},
 		{
 			"description": "Цены продажи ниже на 10%.",
+			"description_key": "STATUS_cursed_DESC",
 			"duration": 2.0,
 			"durationType": "moves",
 			"id": "cursed",
@@ -73,10 +82,12 @@
 					"value": 0.9
 				}
 			],
-			"name": "Проклятие"
+			"name": "Проклятие",
+			"name_key": "STATUS_cursed_NAME"
 		},
 		{
 			"description": "Досмотр строже, штрафы выше.",
+			"description_key": "STATUS_smuggler_mark_DESC",
 			"duration": 3.0,
 			"durationType": "moves",
 			"id": "smuggler_mark",
@@ -88,10 +99,12 @@
 					"value": 1.5
 				}
 			],
-			"name": "Отметка контрабандиста"
+			"name": "Отметка контрабандиста",
+			"name_key": "STATUS_smuggler_mark_NAME"
 		},
 		{
 			"description": "Перец нельзя купить и продать.",
+			"description_key": "STATUS_quarantine_DESC",
 			"duration": 2.0,
 			"durationType": "moves",
 			"id": "quarantine",
@@ -103,7 +116,8 @@
 					"value": 0.0
 				}
 			],
-			"name": "Карантин"
+			"name": "Карантин",
+			"name_key": "STATUS_quarantine_NAME"
 		}
 	],
 	"schema_version": 2

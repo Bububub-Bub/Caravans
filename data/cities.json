@@ -24,7 +24,9 @@
 				"Стража на перевале усилила досмотр: контрабанду лучше не везти.",
 				"В Высоком Перевале железо дешевле, чем где-либо."
 			],
-			"sellBonus": 1.1
+			"sellBonus": 1.1,
+			"name_key": "CITY_city_ironford_NAME",
+			"rumor_keys": ["RUMOR_city_ironford_0", "RUMOR_city_ironford_1", "RUMOR_city_ironford_2"]
 		},
 		{
 			"buyDiscount": 0.95,
@@ -50,7 +52,9 @@
 				"Реликвии уходят в порту дёшево: их везут с моря.",
 				"Контрабанда в порту дешевле, чем в глубине страны."
 			],
-			"sellBonus": 1.05
+			"sellBonus": 1.05,
+			"name_key": "CITY_city_saltport_NAME",
+			"rumor_keys": ["RUMOR_city_saltport_0", "RUMOR_city_saltport_1", "RUMOR_city_saltport_2"]
 		},
 		{
 			"buyDiscount": 1.0,
@@ -76,7 +80,9 @@
 				"Вино здесь дешевле воды, но в порту за него дадут больше.",
 				"На перевале железо плавят на месте: сбыт близко."
 			],
-			"sellBonus": 1.0
+			"sellBonus": 1.0,
+			"name_key": "CITY_city_highpass_NAME",
+			"rumor_keys": ["RUMOR_city_highpass_0", "RUMOR_city_highpass_1", "RUMOR_city_highpass_2"]
 		}
 	],
 	"schema_version": 2

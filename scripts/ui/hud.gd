@@ -122,7 +122,7 @@ func _refresh_inventory() -> void:
 		panel.add_child(box)
 		box.add_child(UiKit.good_icon(str(slot.get("goodId", "")), 36))
 		var def: GoodDef = DataLoader.goods.get(str(slot.get("goodId", "")))
-		var good_name := def.name if def != null else str(slot.get("goodId", ""))
+		var good_name: String = DataLoader.loc(def.name_key, def.name) if def != null else str(slot.get("goodId", ""))
 		var name_label := UiKit.label("%s ×%d" % [good_name, int(slot.get("qty", 0))], UiKit.TEXT, 14)
 		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		box.add_child(name_label)
@@ -138,7 +138,7 @@ func _refresh_statuses(_status_id: String = "") -> void:
 		if def == null:
 			continue
 		var panel := PanelContainer.new()
-		panel.tooltip_text = "%s\n%s" % [def.description, tr("STATUS_REMAINING")]
+		panel.tooltip_text = "%s\n%s" % [DataLoader.loc(def.description_key, def.description), tr("STATUS_REMAINING")]
 		var color := UiKit.BUFF if def.kind == "buff" else UiKit.DEBUFF
 		var style := StyleBoxFlat.new()
 		style.bg_color = color.darkened(0.55)
@@ -148,7 +148,7 @@ func _refresh_statuses(_status_id: String = "") -> void:
 		row.add_theme_constant_override("separation", 6)
 		panel.add_child(row)
 		row.add_child(UiKit.status_icon(sid, 24))
-		var name_label := UiKit.label(def.name, color, 15)
+		var name_label := UiKit.label(DataLoader.loc(def.name_key, def.name), color, 15)
 		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(name_label)
 		var left_label := UiKit.label(str(entry.get("remaining", 0)), color, 15)

@@ -4,91 +4,121 @@
 			"category": "factions",
 			"id": "lore_bandits_1",
 			"text": "Они держат перевал третий год. Говорят, главарь был стражником, пока не сменился наместник. Пошлина у них твёрдая, а тех, кто платит, они не трогают.",
-			"title": "Шайка Чёрного Клыка"
+			"text_key": "LORE_lore_bandits_1_TEXT",
+			"title": "Шайка Чёрного Клыка",
+			"title_key": "LORE_lore_bandits_1_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_bandits_2",
 			"text": "Мост строили на деньги гильдии, но гильдия не смогла его удержать. Теперь каждый, кто идёт с грузом, платит дважды: гильдии за право, бандитам — за проезд.",
-			"title": "Мост у Мокрого Лога"
+			"text_key": "LORE_lore_bandits_2_TEXT",
+			"title": "Мост у Мокрого Лога",
+			"title_key": "LORE_lore_bandits_2_TITLE"
 		},
 		{
 			"category": "factions",
 			"id": "lore_guard_1",
 			"text": "Портовые стражники получают долю с каждого тюка соли. Потому они строги к чужим и слепы к своим. Чужой в порту узнаётся по обуви.",
-			"title": "Соляная стража"
+			"text_key": "LORE_lore_guard_1_TEXT",
+			"title": "Соляная стража",
+			"title_key": "LORE_lore_guard_1_TITLE"
 		},
 		{
 			"category": "history",
 			"id": "lore_guard_2",
 			"text": "Опись ведут с основания тракта. Взятка не считается нарушением: она вписана в устав как «добровольный сбор на содержание заставы».",
-			"title": "Опись и взятка"
+			"text_key": "LORE_lore_guard_2_TEXT",
+			"title": "Опись и взятка",
+			"title_key": "LORE_lore_guard_2_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_ruins_1",
 			"text": "Её сложили до прихода нынешних фракций. Кто был «досточтимым» — не помнит уже никто. Камни тёплые даже в мороз, и это единственное, что о нём известно достоверно.",
-			"title": "Башня Досточтимого"
+			"text_key": "LORE_lore_ruins_1_TEXT",
+			"title": "Башня Досточтимого",
+			"title_key": "LORE_lore_ruins_1_TITLE"
 		},
 		{
 			"category": "history",
 			"id": "lore_ruins_2",
 			"text": "Надпись читается наполовину: «...кто несёт — дойдёт». Гильдия объявила её рекламным слоганом, но буквы старше гильдии на три века.",
-			"title": "Слова на обвале"
+			"text_key": "LORE_lore_ruins_2_TEXT",
+			"title": "Слова на обвале",
+			"title_key": "LORE_lore_ruins_2_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_shrine_1",
 			"text": "У лика нет имени и нет жреца. Подношения забирают не служители, а те, кому нужнее. Возвращаться к лику с пустыми руками считается дурным знаком.",
-			"title": "Лик у дороги"
+			"text_key": "LORE_lore_shrine_1_TEXT",
+			"title": "Лик у дороги",
+			"title_key": "LORE_lore_shrine_1_TITLE"
 		},
 		{
 			"category": "history",
 			"id": "lore_shrine_2",
 			"text": "Крышу сняли под парус для последней войны. Война кончилась, крыша — нет. С тех пор в часовне молятся только те, кому нечего терять.",
-			"title": "Часовня без крыши"
+			"text_key": "LORE_lore_shrine_2_TEXT",
+			"title": "Часовня без крыши",
+			"title_key": "LORE_lore_shrine_2_TITLE"
 		},
 		{
 			"category": "people",
 			"id": "lore_tavern_1",
 			"text": "Она знает цену всему: товару, слуху, человеку. Нож за стойкой — не украшение. Говорят, она выкупила двор у трёх мужей по очереди.",
-			"title": "Хозяйка «Трёх копий»"
+			"text_key": "LORE_lore_tavern_1_TEXT",
+			"title": "Хозяйка «Трёх копий»",
+			"title_key": "LORE_lore_tavern_1_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_tavern_2",
 			"text": "Угол у печи стоит двенадцать монет, и это дорого. Но кто переночевал там, утром торгуется увереннее — так утверждает хозяин, и с ним не спорят.",
-			"title": "Угол на ночь"
+			"text_key": "LORE_lore_tavern_2_TEXT",
+			"title": "Угол на ночь",
+			"title_key": "LORE_lore_tavern_2_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_ironford_1",
 			"text": "Город стоит на руде и потому не боится ни войн, ни голода. Здесь презирают зерно и уважают металл. Приезжий с солью выглядит глупо, приезжий с перцем — богачом.",
-			"title": "Железный Брод"
+			"text_key": "LORE_lore_ironford_1_TEXT",
+			"title": "Железный Брод",
+			"title_key": "LORE_lore_ironford_1_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_saltport_1",
 			"text": "Соль здесь дешевле воды, потому что её некуда девать. Всё остальное привозное и потому дорогое. Порт живёт морем и умирает вместе с ним.",
-			"title": "Соляной Порт"
+			"text_key": "LORE_lore_saltport_1_TEXT",
+			"title": "Соляной Порт",
+			"title_key": "LORE_lore_saltport_1_TITLE"
 		},
 		{
 			"category": "places",
 			"id": "lore_highpass_1",
 			"text": "Вольные караванщики не признают ни гильдию, ни наместника. Здесь плавят железо и не спрашивают документов. Спуск с перевала охраняет только погода.",
-			"title": "Высокий Перевал"
+			"text_key": "LORE_lore_highpass_1_TEXT",
+			"title": "Высокий Перевал",
+			"title_key": "LORE_lore_highpass_1_TITLE"
 		},
 		{
 			"category": "factions",
 			"id": "lore_highpass_2",
 			"text": "Их союз держится на одном правиле: не обманывать своего. Нарушившего выгоняют без вещей и без имени. Гильдия трижды предлагала им подданство и трижды получала отказ.",
-			"title": "Вольные караваны"
+			"text_key": "LORE_lore_highpass_2_TEXT",
+			"title": "Вольные караваны",
+			"title_key": "LORE_lore_highpass_2_TITLE"
 		},
 		{
 			"category": "factions",
 			"id": "lore_guild_1",
 			"text": "Она ведёт описи, чинит мосты и берёт за это столько, сколько выдержит торговец. Гильдия не воюет — она просто не пускает. Это оказывается хуже войны.",
-			"title": "Гильдия торговцев"
+			"text_key": "LORE_lore_guild_1_TEXT",
+			"title": "Гильдия торговцев",
+			"title_key": "LORE_lore_guild_1_TITLE"
 		}
 	],
 	"schema_version": 2
