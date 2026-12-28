@@ -11,6 +11,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -38,10 +39,17 @@ jobs:
         run: python3 tools/check_localization.py
 
       - name: Import project
-        run: "$GODOT" --headless --editor --quit --path .
+        run: |
+          "$GODOT" --headless --editor --quit --path .
 
       - name: Validate data
-        run: "$GODOT" --headless --path . tests/ValidateData.tscn
+        run: |
+          "$GODOT" --headless --path . tests/ValidateData.tscn
+
+      - name: Localization tests
+        run: |
+          "$GODOT" --headless --path . tests/LocTest.tscn
 
       - name: Tests
-        run: "$GODOT" --headless --path . tests/TestRunner.tscn
+        run: |
+          "$GODOT" --headless --path . tests/TestRunner.tscn

@@ -18,6 +18,7 @@ var _checks: int = 0
 func _ready() -> void:
 	_suite_data_defs()
 	_suite_data_loader()
+	_suite_loc()
 	_suite_validator()
 	_suite_schema()
 	_suite_save_v2()
@@ -70,6 +71,11 @@ func _suite_data_loader() -> void:
 	_check(DataLoader.pois.size() >= 10, ">=10 POI загружено")
 	_check(DataLoader.statuses.size() == 7, "7 статусов загружено")
 	_check(DataLoader.lore.size() == 15, "15 фрагментов лора загружено")
+
+func _suite_loc() -> void:
+	var test = preload("res://tests/loc_test.gd").new()
+	test.run(self)
+	test.free()
 
 func _suite_validator() -> void:
 	_check(DataValidator.validate_all(_bundle()).is_empty(), "валидатор на текущих данных без ошибок")
