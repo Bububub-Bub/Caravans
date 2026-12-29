@@ -1,32 +1,44 @@
-extends Control
+extends ScrollContainer
 
 const MapNode := preload("res://scripts/core/map_node.gd")
 const NODE_SCENE := preload("res://scenes/map/MapNodeView.tscn")
 const EDGE_SCENE := preload("res://scenes/map/MapEdgeView.tscn")
 const MARGIN := 90.0
+const MAP_WIDTH := 3200.0
+const MAP_HEIGHT := 900.0
 
+var _canvas: Control
 var _nodes_layer: Control
 var _edges_layer: Control
 var _views: Dictionary = {}
 
+var _dragging := false
+var _last_mouse_pos := Vector2.ZERO
+
 func setup(_params: Dictionary = {}) -> void:
+	_canvas = Control.new()
+	_canvas.custom_minimum_size = Vector2(MAP_WIDTH, MAP_HEIGHT)
+	_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_canvas)
+
 	var bg := ColorRect.new()
 	bg.color = UiKit.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	_canvas.add_child(bg)
 
 	_edges_layer = Control.new()
 	_edges_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_edges_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_edges_layer)
+	_canvas.add_child(_edges_layer)
 
 	_nodes_layer = Control.new()
 	_nodes_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_nodes_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_nodes_layer)
+	_canvas.add_child(_nodes_layer)
 
-	resized.connect(_layout)
+	_canvas.resized.connect(_layout)
 	await get_tree().process_frame
 	_rebuild()
 	_layout()
@@ -53,13 +65,13 @@ func _rebuild() -> void:
 	_refresh_states()
 
 func _layout() -> void:
-	if Game.graph == null or _views.is_empty():
+	if Game.graph == null or _views.is_empty() or _canvas == null:
 		return
 	var layer_count := Game.graph.layers.size()
-	var step_x := (size.x - MARGIN * 2.0) / maxf(1.0, float(layer_count - 1))
+	var step_x := (_canvas.size.x - MARGIN * 2.0) / maxf(1.0, float(layer_count - 1))
 	for layer_idx in layer_count:
 		var layer: Array = Game.graph.layers[layer_idx]
-		var step_y := (size.y - MARGIN * 2.0) / maxf(1.0, float(layer.size() + 1))
+		var step_y := (_canvas.size.y - MARGIN * 2.0) / maxf(1.0, float(layer.size() + 1))
 		for i in layer.size():
 			var node: MapNode = layer[i]
 			var view: Control = _views.get(node.id)
@@ -123,3 +135,19 @@ func _on_node_clicked(node_id: String) -> void:
 	if Game.state == null:
 		return
 	Game.move_to(node_id)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and get_global_rect().has_point(mb.position):
+				_dragging = true
+				_last_mouse_pos = mb.position
+			elif not mb.pressed:
+				_dragging = false
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _dragging:
+			var delta: Vector2 = _last_mouse_pos - mm.position
+			_last_mouse_pos = mm.position
+			scroll_horizontal += int(delta.x)

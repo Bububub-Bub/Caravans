@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/ui/world_map.gd" id="1"]
 
-[node name="WorldMap" type="Control"]
-layout_mode = 3
+[node name="WorldMap" type="ScrollContainer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
 script = ExtResource("1")
