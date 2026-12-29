@@ -66,7 +66,7 @@ func _suite_data_defs() -> void:
 	_check(lore.category == "history", "LoreDef.apply_dict")
 
 func _suite_data_loader() -> void:
-	_check(DataLoader.goods.size() == 8, "8 товаров загружено")
+	_check(DataLoader.goods.size() == 10, "10 товаров загружено")
 	_check(DataLoader.cities.size() == 3, "3 города загружено")
 	_check(DataLoader.pois.size() >= 10, ">=10 POI загружено")
 	_check(DataLoader.statuses.size() == 7, "7 статусов загружено")
@@ -258,7 +258,7 @@ func _suite_map() -> void:
 	if a == null or b == null:
 		return
 	_check(JSON.stringify(a.to_dict()) == JSON.stringify(b.to_dict()), "детерминизм по seed")
-	_check(a.layers.size() == 12, "12 слоёв")
+	_check(a.layers.size() == 20, "20 слоёв")
 	_check(a.get_final_node().node_type == "city", "финал — город")
 	var restored = MapGraph.new()
 	restored.apply_dict(a.to_dict())
