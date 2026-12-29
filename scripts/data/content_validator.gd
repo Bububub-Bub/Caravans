@@ -22,9 +22,12 @@ func validate(bundle: Dictionary) -> Array[String]:
 
 	var raw: Dictionary = bundle.get("raw", DataLoader.raw_data)
 	for name in ["goods", "cities", "poi", "statuses", "lore"]:
-		var items: Variant = raw.get(name, [])
+		var items: Variant = raw.get(name, null)
 		if typeof(items) != TYPE_ARRAY:
 			errors.append("%s: items должен быть массивом" % name)
+			continue
+		if (items as Array).is_empty():
+			errors.append("%s: items пуст" % name)
 			continue
 		var seen: Dictionary = {}
 		for item in items:
@@ -32,7 +35,9 @@ func validate(bundle: Dictionary) -> Array[String]:
 				errors.append("%s: элемент должен быть объектом" % name)
 				continue
 			var id := str(item.get("id", ""))
-			if seen.has(id):
+			if id == "":
+				errors.append("%s: пустой id" % name)
+			elif seen.has(id):
 				errors.append("%s: дубликат id %s" % [name, id])
 			seen[id] = true
 			_validate_localization(name, item)

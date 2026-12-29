@@ -14,10 +14,10 @@ func setup(params: Dictionary) -> void:
 	_city = DataLoader.cities.get(str(params.get("city_id", "")))
 	var box := UiKit.screen(self)
 	if _city == null:
-		if Game.state != null:
-			TradeSystem.ensure_stock_exists(Game.state, _city)
 		box.add_child(UiKit.title("?"))
 		return
+	if Game.state != null:
+		TradeSystem.ensure_stock_exists(Game.state, _city)
 	box.add_child(UiKit.title(DataLoader.loc(_city.name_key, _city.name), 44))
 	box.add_child(UiKit.label("%s: %s" % [tr("CITY_FACTION"), DataLoader.faction_name(_city.faction)], UiKit.MUTED, 16))
 
@@ -188,6 +188,7 @@ func on_shown() -> void:
 
 func _show_tutorial(text: String) -> void:
 	var dialog := AcceptDialog.new()
+	dialog.exclusive = false
 	dialog.dialog_text = text
 	dialog.ok_button_text = tr("TUTORIAL_OK")
 	add_child(dialog)

@@ -1,11 +1,14 @@
 # Godot 4: кэш и генерируемое
 .godot/
 *.translation
+*.import
 .godot-bin/
 
 # Экспортированные сборки
 build/
+builds/
 export/
+dist/
 *.exe
 *.x86_64
 *.pck
@@ -13,6 +16,14 @@ export/
 *.dmg
 *.apk
 *.aab
+
+# Скомпилированные бинарные файлы (на случай, если они окажутся вне папок build)
+*.exe
+*.x86_64
+*.pck
+*.apk
+*.aab
+*.ipa
 
 # ОС
 .DS_Store

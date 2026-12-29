@@ -15,6 +15,8 @@ var _hud: Control
 
 func _ready() -> void:
 	DataLoader.load_all()
+	print("Caravans: товаров %d, городов %d, ключей локализации %d" % [
+		DataLoader.goods.size(), DataLoader.cities.size(), DataLoader.loc_table.size()])
 	theme = UiKit.theme()
 
 	_screens = Control.new()

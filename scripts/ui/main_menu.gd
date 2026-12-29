@@ -29,7 +29,7 @@ func _on_quit() -> void:
 	get_tree().quit()
 
 func _on_new_game() -> void:
-	if Game.new_game(randi()):
+	if Game.new_game(_next_seed()):
 		Router.replace("WorldMap")
 	else:
 		UiKit.toast(self, tr("MSG_MAP_FAILED"))
@@ -49,6 +49,14 @@ func _on_continue() -> void:
 				Router.push("CityScreen", {"city_id": node.ref_id})
 			elif node.node_type == "poi":
 				Router.push("PoiScreen", {"poi_id": node.ref_id})
+
+func _next_seed() -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--seed="):
+			var value := arg.trim_prefix("--seed=")
+			if value.is_valid_int():
+				return int(value)
+	return randi()
 
 func _show_corrupt_dialog() -> void:
 	var dialog := AcceptDialog.new()

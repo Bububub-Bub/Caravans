@@ -15,6 +15,7 @@ func run(test_runner) -> void:
 	_test_flow()
 	_test_journal()
 	_test_city_stock()
+	_test_city_stock_resume()
 	_test_resume_bankruptcy()
 	SaveSystem.clear()
 	Game.state = null
@@ -195,7 +196,8 @@ func _test_city_stock() -> void:
 	city._refresh_market()
 	_check(not Game.state.merchant_stock.has("city_ironford"), "обновление рынка не создаёт склад заново")
 	_check(Game.state.rng_counter == rng_missing, "обновление рынка при пустом складе не крутит генератор")
-	city.queue_free()
+	runner.remove_child(city)
+	city.free()
 
 func _test_resume_bankruptcy() -> void:
 	_check(Game.new_game(780), "новый забег для здорового продолжения")
@@ -215,3 +217,24 @@ func _test_resume_bankruptcy() -> void:
 	Game.resume_loaded()
 	_check(Game.state != null and Game.state.ended, "Game завершает банкротный забег при продолжении")
 	_check(not SaveSystem.has_save(), "банкротный забег удалён из сохранений")
+
+func _test_city_stock_resume() -> void:
+	_check(Game.new_game(782), "новый забег для восстановления склада")
+	if Game.graph == null:
+		return
+	var start = Game.graph.get_start_nodes()[0]
+	start.node_type = "city"
+	start.ref_id = "city_ironford"
+	start.subtype = ""
+	Game.move_to(start.id)
+	_check(Game.state.merchant_stock.has("city_ironford"), "склад создан при входе")
+	Game.state.merchant_stock.erase("city_ironford")
+	var rng_before := Game.state.rng_counter
+	var city = (load("res://scenes/city/CityScreen.tscn") as PackedScene).instantiate()
+	runner.add_child(city)
+	city.setup({"city_id": "city_ironford"})
+	_check(Game.state.merchant_stock.has("city_ironford"), "открытие города восстанавливает пустой склад")
+	_check(not (Game.state.merchant_stock["city_ironford"] as Dictionary).is_empty(), "восстановленный склад не пуст")
+	_check(Game.state.rng_counter > rng_before, "восстановление крутит генератор один раз")
+	runner.remove_child(city)
+	city.free()
