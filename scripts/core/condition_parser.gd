@@ -54,6 +54,10 @@ func _tokenize(expr: String) -> Array:
 			if expr[k] == "-":
 				num = "-"
 				k += 1
+			if k >= n or not expr[k].is_valid_int():
+				tokens.append({"t": "bad", "v": c})
+				i += 1
+				continue
 			while k < n and expr[k].is_valid_int():
 				num += expr[k]
 				k += 1

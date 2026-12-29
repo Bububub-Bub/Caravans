@@ -14,6 +14,8 @@ func run(test_runner) -> void:
 	_test_nested_effects()
 	_test_flow()
 	_test_journal()
+	_test_city_stock()
+	_test_resume_bankruptcy()
 	SaveSystem.clear()
 	Game.state = null
 	Game.graph = null
@@ -151,3 +153,65 @@ func _test_journal() -> void:
 	_check(Game.state == null and Game.graph == null, "журнал не создаёт забег")
 	_check(not SaveSystem.has_save(), "журнал не создаёт сохранение")
 	journal.queue_free()
+
+func _test_city_stock() -> void:
+	_check(Game.new_game(779), "новый забег для склада города")
+	if Game.graph == null:
+		return
+	var start = Game.graph.get_start_nodes()[0]
+	start.node_type = "city"
+	start.ref_id = "city_ironford"
+	start.subtype = ""
+	Game.move_to(start.id)
+	_check(Game.state.node_active, "город открыт")
+	_check(Game.state.merchant_stock.has("city_ironford"), "склад создан при входе в город")
+	var after_entry: Dictionary = (Game.state.merchant_stock["city_ironford"] as Dictionary).duplicate(true)
+	var rng_after_entry := Game.state.rng_counter
+
+	var city = (load("res://scenes/city/CityScreen.tscn") as PackedScene).instantiate()
+	runner.add_child(city)
+	city.setup({"city_id": "city_ironford"})
+	var rumor_cost := int(DataLoader.map_weights.get("balance", {}).get("rumor_cost", 5))
+	var rest_cost := int(DataLoader.map_weights.get("balance", {}).get("rest_cost", 15))
+	var rumor_label: String = tr("CITY_RUMOR_COST")
+	var rest_label: String = tr("CITY_REST_COST")
+	_check(rumor_label.contains("%d"), "CITY_RUMOR_COST содержит %d")
+	_check(rest_label.contains("%d"), "CITY_REST_COST содержит %d")
+	_check((rumor_label % rumor_cost).contains(str(rumor_cost)), "стоимость слуха подставляется")
+	_check((rest_label % rest_cost).contains(str(rest_cost)), "стоимость отдыха подставляется")
+	_check(Game.state.merchant_stock.get("city_ironford", {}) == after_entry, "открытие города не меняет склад")
+	_check(Game.state.rng_counter == rng_after_entry, "открытие города не крутит генератор склада")
+
+	Game.state.money = maxi(Game.state.money, 100)
+	_check(Game.buy_rumor("city_ironford", 0) == "", "слух куплен")
+	city.on_shown()
+	city._refresh_market()
+	_check(Game.state.merchant_stock.get("city_ironford", {}) == after_entry, "покупка слуха не меняет склад")
+	_check(Game.state.rng_counter == rng_after_entry, "покупка слуха и обновление рынка не крутят генератор склада")
+
+	Game.state.merchant_stock.erase("city_ironford")
+	var rng_missing := Game.state.rng_counter
+	city.on_shown()
+	city._refresh_market()
+	_check(not Game.state.merchant_stock.has("city_ironford"), "обновление рынка не создаёт склад заново")
+	_check(Game.state.rng_counter == rng_missing, "обновление рынка при пустом складе не крутит генератор")
+	city.queue_free()
+
+func _test_resume_bankruptcy() -> void:
+	_check(Game.new_game(780), "новый забег для здорового продолжения")
+	_check(Game.continue_game(), "здоровый сейв загружается")
+	_check(not Game.is_bankrupt(), "новый забег не банкрот")
+	Game.resume_loaded()
+	_check(Game.state != null and not Game.state.ended, "продолжение здорового забега не завершает игру")
+	_check(SaveSystem.has_save(), "здоровое продолжение сохраняет сейв")
+
+	_check(Game.new_game(781), "новый забег для банкротства при продолжении")
+	Game.state.money = -5
+	Game.state.inventory.clear()
+	_check(Game.is_bankrupt(), "подготовлено банкротное состояние")
+	_check(Game.autosave(), "банкротное состояние сохранено")
+	_check(Game.continue_game(), "банкротный сейв загружается")
+	_check(Game.is_bankrupt() and not Game.state.ended, "после загрузки банкротство ещё не обработано меню")
+	Game.resume_loaded()
+	_check(Game.state != null and Game.state.ended, "Game завершает банкротный забег при продолжении")
+	_check(not SaveSystem.has_save(), "банкротный забег удалён из сохранений")

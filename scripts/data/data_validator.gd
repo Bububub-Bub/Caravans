@@ -77,10 +77,6 @@ func validate_all(data: Dictionary) -> Array[String]:
 		if not CATEGORIES.has(fragment.category):
 			errors.append("лор %s: недопустимая категория %s" % [fragment.id, fragment.category])
 
-	_check_duplicates(goods, "товар", errors)
-	_check_duplicates(cities, "город", errors)
-	_check_duplicates(pois, "POI", errors)
-	_check_duplicates(lore, "лор", errors)
 	_check_arbitrage(goods, cities, errors)
 	_check_factions(cities, weights, errors)
 	_check_balance(weights, errors)
@@ -164,10 +160,6 @@ func _require_int(obj, field: String, min_value: int, where: String, errors: Arr
 		errors.append("%s: поле '%s' должно быть числом" % [where, field])
 	elif int(value) < min_value:
 		errors.append("%s: поле '%s' меньше %d" % [where, field, min_value])
-
-func _check_duplicates(items: Dictionary, label: String, errors: Array[String]) -> void:
-	if items.size() != items.keys().size():
-		errors.append("дубликаты id среди %s" % label)
 
 func _check_arbitrage(goods: Dictionary, cities: Dictionary, errors: Array[String]) -> void:
 	for gid in goods.keys():

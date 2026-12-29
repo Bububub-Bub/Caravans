@@ -14,7 +14,6 @@ var _screens: Control
 var _hud: Control
 
 func _ready() -> void:
-	_load_locale()
 	DataLoader.load_all()
 	theme = UiKit.theme()
 
@@ -38,19 +37,6 @@ func _ready() -> void:
 	Router.screen_changed.connect(_on_screen_changed)
 
 	Router.push("MainMenu")
-
-func _load_locale() -> void:
-	var text := FileAccess.get_file_as_string("res://data/loc_ru.json")
-	var parsed: Variant = JSON.parse_string(text)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("main: не загружена локализация")
-		return
-	var translation := Translation.new()
-	translation.locale = "ru"
-	for key in (parsed as Dictionary).keys():
-		translation.add_message(str(key), str((parsed as Dictionary)[key]))
-	TranslationServer.add_translation(translation)
-	TranslationServer.set_locale("ru")
 
 func _on_screen_changed(_screen_name: String) -> void:
 	_hud.visible = Game.state != null

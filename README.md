@@ -108,3 +108,7 @@ godot --headless --path . --export-release "Linux" build/linux/Caravans.x86_64
 - [docs/backlog.md](docs/backlog.md) — работы после V3.
 
 `TZ.md` — архив. `TZV2.md` и `RoadmapV2.md` — черновики следующей версии.
+
+## Лицензия
+
+Код распространяется на условиях [MIT License](LICENSE). Сторонние иконки указаны в [assets/icons/CREDITS.md](assets/icons/CREDITS.md).

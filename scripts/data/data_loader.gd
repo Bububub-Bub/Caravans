@@ -18,6 +18,7 @@ var schemas: Dictionary = {}
 var loc_table: Dictionary = {}
 var raw_data: Dictionary = {}
 var loaded: bool = false
+var _locale_applied: bool = false
 
 func _ready() -> void:
 	load_all()
@@ -59,6 +60,7 @@ func load_all() -> void:
 	var weights := _read_collection("res://data/map_weights.json")
 	map_weights = (weights.get("data", {}) as Dictionary).duplicate(true)
 	loc_table = _read_loc()
+	_apply_locale()
 	loaded = true
 
 	var errors := DataValidator.validate_all({
@@ -118,3 +120,14 @@ func loc(key: String, fallback: String = "") -> String:
 func faction_name(faction_id: String) -> String:
 	var names: Dictionary = map_weights.get("factions", {})
 	return loc("FACTION_%s" % faction_id, str(names.get(faction_id, faction_id)))
+
+func _apply_locale() -> void:
+	if _locale_applied or loc_table.is_empty():
+		return
+	var translation := Translation.new()
+	translation.locale = "ru"
+	for key in loc_table.keys():
+		translation.add_message(str(key), str(loc_table[key]))
+	TranslationServer.add_translation(translation)
+	TranslationServer.set_locale("ru")
+	_locale_applied = true

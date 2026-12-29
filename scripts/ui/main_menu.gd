@@ -39,10 +39,8 @@ func _on_continue() -> void:
 		_show_corrupt_dialog()
 		return
 	Router.replace("WorldMap")
-	if Game.is_bankrupt():
-		Game.state.ended = true
-		SaveSystem.clear()
-		EventBus.game_over.emit("bankruptcy")
+	Game.resume_loaded()
+	if Game.state == null or Game.state.ended:
 		return
 	if Game.state.node_active:
 		var node = Game.graph.get_node_by_id(Game.state.current_node_id)

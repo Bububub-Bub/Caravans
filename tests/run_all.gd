@@ -108,6 +108,9 @@ func _suite_condition_parser() -> void:
 	_check(not ConditionParser.evaluate("money >>> 5", state), "битое выражение → false")
 	_check(ConditionParser.is_valid("money >= 20"), "is_valid true")
 	_check(not ConditionParser.is_valid("money >>> 5"), "is_valid false")
+	_check(not ConditionParser.is_valid("-"), "is_valid('-') false")
+	_check(not ConditionParser.evaluate("-", state), "evaluate('-') false")
+	_check(ConditionParser.is_valid("money >= -5"), "отрицательное число валидно")
 	StatusSystem.add(state, "safe_passage", 1)
 	_check(ConditionParser.evaluate("status(\"safe_passage\")", state), "status()")
 

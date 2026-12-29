@@ -31,6 +31,12 @@ func continue_game() -> bool:
 	graph = loaded["graph"]
 	return true
 
+func resume_loaded() -> void:
+	if state == null or graph == null or state.ended:
+		return
+	if is_bankrupt():
+		_fail()
+
 func autosave() -> bool:
 	if state == null or graph == null or state.ended:
 		return false

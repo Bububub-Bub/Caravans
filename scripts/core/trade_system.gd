@@ -37,6 +37,13 @@ func remember(session) -> void:
 		}
 	Game.autosave()
 
+## Создаёт склад, если его ещё нет. Повторный вызов склад не пополняет.
+func ensure_stock_exists(state, city) -> void:
+	if state == null or city == null:
+		return
+	if not state.merchant_stock.has(city.id):
+		state.merchant_stock[city.id] = _generate_stock(state, city)
+
 ## Сток на приход в город: создаётся один раз, дальше только пополняется.
 func ensure_stock(state, city) -> void:
 	if not state.merchant_stock.has(city.id):

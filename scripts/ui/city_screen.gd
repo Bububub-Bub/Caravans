@@ -14,6 +14,8 @@ func setup(params: Dictionary) -> void:
 	_city = DataLoader.cities.get(str(params.get("city_id", "")))
 	var box := UiKit.screen(self)
 	if _city == null:
+		if Game.state != null:
+			TradeSystem.ensure_stock_exists(Game.state, _city)
 		box.add_child(UiKit.title("?"))
 		return
 	box.add_child(UiKit.title(DataLoader.loc(_city.name_key, _city.name), 44))
@@ -65,8 +67,6 @@ func _on_trade() -> void:
 func _refresh_market() -> void:
 	if Game.state == null or _market_list == null:
 		return
-	if not Game.state.merchant_stock.has(_city.id):
-		TradeSystem.ensure_stock(Game.state, _city)
 	var stock: Dictionary = Game.state.merchant_stock.get(_city.id, {})
 
 	for child in _market_list.get_children():
