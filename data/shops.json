@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "default_shelf_slots": 4,
+  "default_customer_visits": 6,
+  "shop_templates": [
+    {
+      "id": "shop_ironford",
+      "name": "Лавка Железного Брода",
+      "name_key": "SHOP_ironford_NAME",
+      "cityId": "city_ironford",
+      "shelfSlots": 4,
+      "customerVisits": 6,
+      "customerPool": ["townsman", "merchant", "pilgrim"],
+      "priceTolerance": 1.0,
+      "reputationBonus": 0.1,
+      "statusModifiers": {
+        "blessed": { "visitBonus": 1 },
+        "cursed": { "visitBonus": -1 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetypes": [
+    {
+      "id": "townsman",
+      "name": "Горожанин",
+      "name_key": "CUSTOMER_townsman_NAME",
+      "budget": 40,
+      "preferredCategories": ["bulk", "common"],
+      "priceTolerance": 1.1,
+      "reactionLines": {
+        "buy": ["Беру!", "Хорошая цена."],
+        "haggle": ["Дороговато, но возьму.", "Скинешь — куплю."],
+        "leave": ["Слишком дорого.", "Нет, не по карману."]
+      }
+    }
+  ]
+}
