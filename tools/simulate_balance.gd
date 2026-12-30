@@ -12,6 +12,7 @@ var save_sys: Node
 
 # Локальный учёт цены закупки в рамках одного забега: { goodId: total_spent_for_current_stack }
 var stack_cost: Dictionary = {}
+var knowledge_mode := "global"
 
 # Статистика прогонов
 var stats := {
@@ -34,6 +35,12 @@ var stats := {
 func _init() -> void:
 	await process_frame
 	
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--knowledge="):
+			knowledge_mode = arg.trim_prefix("--knowledge=")
+	if knowledge_mode != "local":
+		knowledge_mode = "global"
+
 	game = root.get_node_or_null("/root/Game")
 	data_loader = root.get_node_or_null("/root/DataLoader")
 	economy = root.get_node_or_null("/root/EconomySystem")
@@ -46,7 +53,7 @@ func _init() -> void:
 		quit(1)
 		return
 
-	var target_money := int(data_loader.map_weights.get("balance", {}).get("target_money", 300))
+	var target_money: int = int(data_loader.map_weights.get("balance", {}).get("target_money", 300))
 	print("=== Запуск симуляции баланса Caravans (%d забегов, цель: %d монет) ===" % [RUNS_COUNT, target_money])
 	var start_ms := Time.get_ticks_msec()
 	
@@ -179,12 +186,11 @@ func _buy_profitable_goods(city, state) -> void:
 		var b_price: int = economy.buy_price(good, city, state)
 		if b_price <= 0:
 			continue
-		var best_sell := _best_sell_price(good_id, state)
+		var best_sell: int = _best_sell_price(good_id, city, state)
 		if float(best_sell) < float(b_price) * 1.15:
 			continue
 		# Оцениваем потенциальную маржу на единицу веса: float(best_sell - b_price) / float(maxi(1, good.weight))
 		var margin_per_weight := float(best_sell - b_price) / float(maxi(1, good.weight))
-		var ratio := float(good.base_price) / float(b_price)
 		candidates.append({
 			"good_id": good_id,
 			"score": margin_per_weight,
@@ -243,6 +249,7 @@ func _record_outcome(state, target_money: int) -> void:
 
 func _print_report(elapsed: float, target_money: int) -> void:
 	print("\n================ ОТЧЁТ СИМУЛЯЦИИ (%.2f сек) ================" % elapsed)
+	print("Режим знания: %s" % knowledge_mode)
 	print("Побед (>= %d монет): %d (%.1f%%)" % [target_money, stats.win, (stats.win * 100.0) / RUNS_COUNT])
 	print("Нейтральный финал:   %d (%.1f%%)" % [stats.neutral, (stats.neutral * 100.0) / RUNS_COUNT])
 	print("Банкротств:          %d (%.1f%%)" % [stats.bankrupt, (stats.bankrupt * 100.0) / RUNS_COUNT])
@@ -262,9 +269,26 @@ func _print_report(elapsed: float, target_money: int) -> void:
 	for cid in stats.city_visits:
 		print("  %-18s : %d раз" % [cid, stats.city_visits[cid]])
 	print("===============================================================")
+	print("\n--- Посещаемость POI ---")
+	for pid in stats.poi_visits:
+		print("  %-18s : %d раз" % [pid, stats.poi_visits[pid]])
 
-func _best_sell_price(good_id: String, state) -> int:
-	var best := 0
-	for city in data_loader.cities.values():
-		best = maxi(best, economy.sell_price(data_loader.goods[good_id], city, state))
-	return best
+func _best_sell_price(good_id: String, city, state) -> int:
+	var good = data_loader.goods.get(good_id)
+	if good == null:
+		return 0
+	if knowledge_mode == "global":
+		var best: int = 0
+		for other in data_loader.cities.values():
+			best = maxi(best, economy.sell_price(good, other, state))
+		return best
+	# Режим local: игрок видит свой город, слухи и базовую цену как ориентир.
+	var known: int = economy.sell_price(good, city, state)
+	known = maxi(known, int(float(good.base_price) * 0.92))
+	for key in state.rumors_bought:
+		var city_id: String = str(key).split(":")[0]
+		var rumored = data_loader.cities.get(city_id)
+		if rumored == null:
+			continue
+		known = maxi(known, economy.sell_price(good, rumored, state))
+	return known

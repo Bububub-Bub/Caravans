@@ -193,7 +193,6 @@ func _check_balance(weights: Dictionary, errors: Array[String]) -> void:
 
 func _check_margins(goods: Dictionary, cities: Dictionary, errors: Array[String]) -> void:
 	var spread := float(DataLoader.map_weights.get("balance", {}).get("trade_spread", 0.15))
-	var floor_price := int(DataLoader.map_weights.get("balance", {}).get("price_min", 1))
 	for gid in goods.keys():
 		var base := float(goods[gid].base_price)
 		var best := 0.0
