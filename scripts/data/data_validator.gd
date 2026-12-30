@@ -78,6 +78,7 @@ func validate_all(data: Dictionary) -> Array[String]:
 			errors.append("лор %s: недопустимая категория %s" % [fragment.id, fragment.category])
 
 	_check_arbitrage(goods, cities, errors)
+	_check_margins(goods, cities, errors)
 	_check_factions(cities, weights, errors)
 	_check_balance(weights, errors)
 	errors.append_array(ContentValidator.new().validate(data))
@@ -189,3 +190,20 @@ func _check_balance(weights: Dictionary, errors: Array[String]) -> void:
 	for key in ["layers", "min_nodes", "max_nodes", "max_edges"]:
 		if not map_cfg.has(key):
 			errors.append("map: отсутствует ключ %s" % key)
+
+func _check_margins(goods: Dictionary, cities: Dictionary, errors: Array[String]) -> void:
+	var spread := float(DataLoader.map_weights.get("balance", {}).get("trade_spread", 0.15))
+	var floor_price := int(DataLoader.map_weights.get("balance", {}).get("price_min", 1))
+	for gid in goods.keys():
+		var base := float(goods[gid].base_price)
+		var best := 0.0
+		for a in cities.values():
+			var buy := base * float(a.price_modifiers.get(gid, 1.0)) * (1.0 + spread)
+			for b in cities.values():
+				if a == b:
+					continue
+				var sell := base * float(b.price_modifiers.get(gid, 1.0)) * (1.0 - spread)
+				best = maxf(best, sell - buy)
+		var need := maxf(1.0, base * 0.12)
+		if best < need:
+			errors.append("товар %s: нет пары город-город с маржой ≥ %.1f (лучшая %.1f)" % [gid, need, best])

@@ -179,12 +179,14 @@ func _buy_profitable_goods(city, state) -> void:
 		var b_price: int = economy.buy_price(good, city, state)
 		if b_price <= 0:
 			continue
-		# Оцениваем потенциальную маржу на единицу веса: (base_price - buy_price) / weight
-		var margin_per_weight := float(good.base_price - b_price) / float(maxi(1, good.weight))
+		var best_sell := _best_sell_price(good_id, state)
+		if float(best_sell) < float(b_price) * 1.15:
+			continue
+		# Оцениваем потенциальную маржу на единицу веса: float(best_sell - b_price) / float(maxi(1, good.weight))
+		var margin_per_weight := float(best_sell - b_price) / float(maxi(1, good.weight))
 		var ratio := float(good.base_price) / float(b_price)
 		candidates.append({
 			"good_id": good_id,
-			"ratio": ratio,
 			"score": margin_per_weight,
 			"price": b_price,
 			"qty": available_qty
@@ -194,9 +196,6 @@ func _buy_profitable_goods(city, state) -> void:
 	candidates.sort_custom(func(a, b): return a.score > b.score)
 	
 	for item in candidates:
-		# Покупаем только товары с хорошим дисконтом (цена покупки <= 95% от базовой)
-		if item.ratio >= 0.92:
-			continue
 		for _i in range(item.qty):
 			if economy.can_buy(item.good_id, 1, city, state):
 				var paid: int = economy.buy_price(data_loader.goods[item.good_id], city, state)
@@ -264,3 +263,8 @@ func _print_report(elapsed: float, target_money: int) -> void:
 		print("  %-18s : %d раз" % [cid, stats.city_visits[cid]])
 	print("===============================================================")
 
+func _best_sell_price(good_id: String, state) -> int:
+	var best := 0
+	for city in data_loader.cities.values():
+		best = maxi(best, economy.sell_price(data_loader.goods[good_id], city, state))
+	return best

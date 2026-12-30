@@ -11,7 +11,7 @@
     "map": {
       "layers": 20, "min_nodes": 3, "max_nodes": 5,
       "min_edges": 1, "max_edges": 3, "max_attempts": 60,
-      "min_cities_per_path": 4, "min_poi_per_path": 7
+      "min_cities_per_path": 3, "min_poi_per_path": 7
     },
     "balance": {
       "start_money": 150, "inventory_capacity": 12, "target_money": 300,
